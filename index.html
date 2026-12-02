@@ -358,7 +358,36 @@ const COURSES = [
       { a: -120, R:  1810, g: 0.070, gap:     0, name: 'マルティノー' },
       { a: -103, R:  1810, g: 0.070, gap:     0, name: 'ポルターゴ' },
     ],
+  },  {
+    // 延慶・国家スライディングセンター「雪遊龍」（中国／2022年大会コース）
+    //  競技距離 約1,615m（全長1,975m）・16カーブ・高低差121m・最大18%・最高約135km/h（FIL / IBSF）
+    //  形 … Wikimedia の形の図（Track_Profile_(CHN)_Yanqing.svg、全長1975mとして縮尺）の線から角度と長さを計算。
+    //       カーブ番号は FIL の解説動画（C3＝女子スタート合流、C6のあと上りのシケイン、C11＝スパイラル、C13〜16＝起伏区間）で照合。
+    //  C11 スパイラル … 370°・約216m。入口8%の上り（6.5m）→ 16%の下り（19.5m）
+    //  C1〜C6・C9 の半径は「開いたカーブ」に合わせて図より大きめ（図は簡略化で詰まっている）。C7・C8（シケインの左右・角度）、C13〜16 の起伏の勾配は推定（要・経験者チェック）
+    id: 'yanqing', name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
+    feat: ['ほぼ一回転する長いループと、ゴール前の上下に波打つ区間が名物', 'A near-full spiral loop and a roller-coaster run to the finish'], best: 'bobsled_pb_yanqing_v1', rec: [4.96, 21.15, 33.19, 45.98, 58.21, 70.93],
+    startLen: 1920, startG: 0.12, finLen: 1200, finG: 0.03, len: 1615, gk: 0.85,
+    layout: [
+      { a: -132, R:   850, g: 0.12, gap:   800 },
+      { a:  144, R:   850, g: 0.13, gap:  1680 },
+      { a: -180, R:   800, g: 0.13, gap:  1680 },
+      { a:  185, R:   800, g: 0.12, gap:  2840 },
+      { a: -156, R:   850, g: 0.11, gap:  1280 },
+      { a:  148, R:   900, g: 0.1, gap:  1200 },
+      { a:  -12, R:  1850, g: -0.03, gap:   600, bank: 0, gg: -0.03, up: true },
+      { a:   12, R:  1850, g: -0.03, gap:  1200, bank: 0, gg: 0.10 },
+      { a: -119, R:  1000, g: 0.11, gap:  1360 },
+      { a:   79, R:  1550, g: 0.11, gap:   720 },
+      { a:  371, R:  1020, g: -0.08, gap:  1960, g2: 0.16, gs: 0.40, name: 'スパイラル' },
+      { a:   67, R:  2430, g: 0.12, gap:  2840, gg: 0.15 },
+      { a:  -70, R:  1090, g: 0.02, gap:     0, name: 'シープ1' },
+      { a:  -83, R:  1090, g: 0.09, gap:  1600, gg: -0.07, up: true, name: 'シープ2' },
+      { a:  -18, R:  6150, g: 0.15, gap:  2400, bank: 0, name: 'シープ3' },
+      { a:  -93, R:  1240, g: 0.06, gap:     0, name: 'シープ4' },
+    ],
   },
+
 ];
 
 const TRANS = 0.3;   // カーブの入口・出口の長さ（カーブ長に対する割合の目安）
@@ -381,9 +410,12 @@ function buildCourse(def) {
     const s0 = K.length * DS;
     const n1 = Math.round(Lt / DS), n2 = Math.round(Lc / DS);
     const bk = c.bank !== undefined ? c.bank : 1;   // 0 = 壁が立たない（ほぼ直線のゆるい曲がり）
-    for (let i = 0; i < n1; i++) { const f = smooth((i + 0.5) / n1); push(sg * f / c.R, c.g, sg * f * bk); }
-    for (let i = 0; i < n2; i++) push(sg / c.R, c.g, sg * bk);
-    for (let i = 0; i < n1; i++) { const f = smooth(1 - (i + 0.5) / n1); push(sg * f / c.R, c.g, sg * f * bk); }
+    // g2/gs：カーブの途中で勾配が変わる（gs＝変わる位置。カーブ長に対する割合）。例：延慶のスパイラルは上ってから下る
+    const nAll = 2 * n1 + n2; let ii = 0;
+    const gAt = () => { const g = (c.g2 !== undefined && ii >= nAll * c.gs) ? c.g2 : c.g; ii++; return g; };
+    for (let i = 0; i < n1; i++) { const f = smooth((i + 0.5) / n1); push(sg * f / c.R, gAt(), sg * f * bk); }
+    for (let i = 0; i < n2; i++) push(sg / c.R, gAt(), sg * bk);
+    for (let i = 0; i < n1; i++) { const f = smooth(1 - (i + 0.5) / n1); push(sg * f / c.R, gAt(), sg * f * bk); }
     const name = c.name || (c.lab ? 'ラビリンス' : Math.abs(c.a) >= 250 ? 'クライゼル' : Math.abs(c.a) >= 160 ? 'ヘアピン' : '');
     curves.push({ num, s0, s1: K.length * DS, a: c.a, R: c.R, name, up: !!c.up });
   }
@@ -666,7 +698,7 @@ if (typeof document !== 'undefined') (function () {
     'ナッシュ・ディクソン': 'Nash-Dixon', 'ホースシュー': 'Horse-Shoe', 'テレフォン': 'Telephone', 'シャムロック': 'Shamrock', 'デビルズ・ダイク': 'Devils Dyke', 'ネームレス': 'Nameless',
     'ツリー': 'Tree', 'ブリッジ': 'Bridge', 'リープ': 'Leap', 'ギュンター・ザックス': 'Gunter Sachs', 'マルティノー': 'Martineau', 'ポルターゴ': 'Portago',
     'スリングショット': 'Slingshot', 'フォールアウェイ': 'Fallaway', 'ウェッジ': 'Wedge', 'ルーダーズ・ループ': 'Lueders Loop', 'リンクス1': 'Lynx 1', 'リンクス2': 'Lynx 2', 'シヴァー': 'Shiver',
-    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve' };
+    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4' };
   const curveName = n => n ? L(n, CURVE_EN[n] || n) : '';
   // 国旗（ISO 2文字 → 絵文字）
   const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : '';
