@@ -280,6 +280,31 @@ const COURSES = [
     ],
   },
   {
+    // カルガリー（カナダ／1988年大会コース）Canada Olympic Park。2019年に閉鎖
+    //  ボブ距離 1,475m・14カーブ・高低差 121.48m・平均 8%（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(CAN)_Calgary.svg）の線から角度と長さを計算。
+    //       最後のカーブの約36m先をゴールとして、そこまでを 1,475m に縮尺。カーブ名は Wikipedia の番号どおり
+    id: 'calgary', games: [1988], name: 'CALGARY', sub: 'カルガリー（1988年大会コース）', subEn: 'Calgary (1988 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
+    feat: ['中盤にオメガと、ぐるっと270°回るクライゼル。最後は細かいラビリンス', 'The Omega, a 270° Kreisel, then a quick Labyrinth'], best: 'bobsled_pb_calgary_v1', rec: [4.96, 20.59, 32.60, 43.76, 54.04, 64.60],
+    startLen: 2200, startG: 0.09, finLen: 1440, finG: 0.03, len: 1475, gk: 1.064,
+    layout: [
+      { a:   17, R:  4360, g: 0.090, gap:   760 },
+      { a:  -34, R:  3160, g: 0.088, gap:   920 },
+      { a:   23, R:  2610, g: 0.087, gap:  2440 },
+      { a: -144, R:   770, g: 0.085, gap:    40 },
+      { a:   46, R:  2840, g: 0.084, gap:   960 },
+      { a:  -70, R:  1060, g: 0.082, gap:   960, name: 'オメガ' },
+      { a:  177, R:   830, g: 0.081, gap:  1360, name: 'オメガ' },
+      { a:  -91, R:  1120, g: 0.079, gap:  4720, name: 'オメガ' },
+      { a: -271, R:   950, g: 0.078, gap:  2320, name: 'クライゼル' },
+      { a:  -22, R:  3610, g: 0.076, gap:   240, name: 'ラビリンス' },
+      { a:   19, R:  2780, g: 0.075, gap:  1640, name: 'ラビリンス' },
+      { a:  -76, R:  1580, g: 0.073, gap:  1040, name: 'ラビリンス' },
+      { a:   37, R:  2240, g: 0.072, gap:  1280, name: 'ラビリンス' },
+      { a: -164, R:  1020, g: 0.070, gap:     0, name: 'フィニッシュカーブ' },
+    ],
+  },
+  {
     // ラ・プラーニュ（フランス／1992年アルベールビル大会コース。2030年大会でも使用予定）
     //  ボブ距離 1,507.5m・19カーブ・高低差 124.5m・平均 8.29%（Wikipedia）
     //  形 … Wikimedia の形の図（Track_Profile_(FRA)_La_Plagne.svg）の線から角度と長さを計算。
@@ -386,6 +411,37 @@ const COURSES = [
       { a:  -36, R:  2690, g: 0.073, gap:   840 },
       { a:  153, R:   960, g: 0.071, gap:  3800, name: 'フィニッシュカーブ' },
       { a:  102, R:  1090, g: 0.070, gap:     0 },
+    ],
+  },
+  {
+    // チェザーナ（イタリア／2006年トリノ大会コース）Cesana Pariol。2011年から使われていない
+    //  ボブ距離 1,435m・19カーブ・高低差 114m（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(ITA)_Cesana.svg）の線から角度と長さを計算。
+    //       最後のカーブの約33m先をゴールとして、そこまでを 1,435m に縮尺。
+    //       図で見分けられる曲がりは17。図に描かれていない直線上の小さなシケイン（C12・C13）を足して19（シケインの形は推定）
+    id: 'cesana', games: [2006], name: 'CESANA', sub: 'チェザーナ（2006年トリノ大会コース）', subEn: 'Cesana (2006 Turin Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
+    feat: ['19カーブが休みなく続く。双子のジェメッリ、3連続のトロ', '19 non-stop curves: the twin Gemelli and the triple Toro'], best: 'bobsled_pb_cesana_v1', rec: [4.96, 20.51, 32.63, 43.87, 54.87, 65.99],
+    startLen: 400, startG: 0.09, finLen: 1320, finG: 0.03, len: 1435, gk: 1.030,
+    layout: [
+      { a:  -32, R:  2150, g: 0.090, gap:   520, name: 'シャンプラ' },
+      { a: -134, R:   570, g: 0.089, gap:   920, name: 'ガンチョ' },
+      { a:  156, R:   700, g: 0.088, gap:  1720, name: 'イル・ムーロ' },
+      { a:  -73, R:   820, g: 0.087, gap:   880, name: 'ジェメッリ' },
+      { a:  -75, R:   820, g: 0.086, gap:  1360, name: 'ジェメッリ' },
+      { a:   55, R:  1120, g: 0.084, gap:   840, name: 'トロ' },
+      { a:   67, R:  1160, g: 0.083, gap:   720, name: 'トロ' },
+      { a:   60, R:  1260, g: 0.082, gap:  1160, name: 'トロ' },
+      { a: -115, R:   920, g: 0.081, gap:  1080, name: 'チェザーナ' },
+      { a:  -58, R:  1090, g: 0.080, gap:  1920, name: 'ニーノ・ビッビア' },
+      { a:   82, R:  1160, g: 0.079, gap:  1200, name: 'ムゼオ' },
+      { a:   12, R:  2200, g: 0.078, gap:     0, bank: 0.3, name: 'シケイン' },
+      { a:  -12, R:  2200, g: 0.077, gap:  1080, bank: 0.3, name: 'シケイン' },
+      { a: -118, R:  1050, g: 0.076, gap:   960, name: 'シャベルトン' },
+      { a:   81, R:  1220, g: 0.074, gap:  1280, name: 'ラヴァトリーチェ' },
+      { a:   46, R:  2260, g: 0.073, gap:  1240, name: 'コンプレッショーネ' },
+      { a:  -78, R:  1240, g: 0.072, gap:  1240, name: 'パウル・ヒルドガルトナー' },
+      { a:  -96, R:  1080, g: 0.071, gap:   960, name: 'パリオル' },
+      { a:  -56, R:  2010, g: 0.070, gap:     0, name: 'エウジェニオ・モンティ' },
     ],
   },
   {
@@ -553,6 +609,33 @@ const COURSES = [
       { a:  -46, R:  1380, g: 0.085, gap:  1040, name: 'ツィールクライゼル1' },
       { a:  -92, R:  1111, g: 0.085, gap:     0, name: 'ツィールクライゼル2' },
       { a:  -92, R:  1131, g: 0.085, gap:     0, name: 'ツィールクライゼル3' },
+    ],
+  },
+  {
+    // ケーニヒスゼー（ドイツ）ワールドカップの定番コース。2021年の洪水で壊れ、修復中
+    //  距離 1,306m（形の図の表記）・16カーブ・高低差 117m（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(GER)_Königssee.svg）の線から角度と長さを計算。
+    //       最後のカーブ（ツィールクルヴェ）の約25m先をゴールとして、そこまでを 1,306m に縮尺。カーブ名は Wikipedia の番号どおり
+    id: 'konigssee', name: 'KONIGSSEE', sub: 'ケーニヒスゼー', subEn: 'Königssee', cc: 'DE', country: ['ドイツ', 'Germany'],
+    feat: ['細かいS字のシュランゲングルーベと、1周以上回るトゥルボドローム', 'The snaking Schlangengrube and the full-circle Turbodrom'], best: 'bobsled_pb_konigssee_v1', rec: [4.96, 19.17, 30.39, 40.49, 49.37, 59.23],
+    startLen: 200, startG: 0.10, finLen: 1000, finG: 0.03, len: 1306, gk: 1.045,
+    layout: [
+      { a:   31, R:  1480, g: 0.100, gap:   160, name: 'ヴァッツマン' },
+      { a:  -51, R:   830, g: 0.099, gap:    80, name: 'グリュンシュタイン' },
+      { a:   77, R:   620, g: 0.097, gap:    40, name: 'ブリュッケン' },
+      { a:  -33, R:  1710, g: 0.096, gap:  3480 },
+      { a:   24, R:  3010, g: 0.095, gap:   280, name: 'トイフェルスミューレ' },
+      { a:  -68, R:  1760, g: 0.093, gap:   160, name: 'シュランゲングルーベ' },
+      { a:  102, R:   740, g: 0.092, gap:    80, name: 'シュランゲングルーベ' },
+      { a: -101, R:   770, g: 0.091, gap:   240, name: 'シュランゲングルーベ' },
+      { a:   43, R:  1110, g: 0.089, gap:  5800, name: 'シュランゲングルーベ' },
+      { a:  -40, R:  2420, g: 0.088, gap:    80, name: 'イェナー' },
+      { a:  388, R:  1000, g: 0.087, gap:  2000, name: 'トゥルボドローム' },
+      { a:  -61, R:  1790, g: 0.085, gap:    40, name: 'ケールシュタイン' },
+      { a:  108, R:  1080, g: 0.084, gap:    80, name: 'ヨーゼフ・フェント' },
+      { a: -214, R:   670, g: 0.083, gap:  1000, name: 'エコーヴァント' },
+      { a:  -85, R:  1180, g: 0.081, gap:   320, name: 'ツィールクルヴェ' },
+      { a:   65, R:  1140, g: 0.080, gap:     0, name: 'ツィールクルヴェ' },
     ],
   },
   {
@@ -921,7 +1004,7 @@ if (typeof document !== 'undefined') (function () {
     'ナッシュ・ディクソン': 'Nash-Dixon', 'ホースシュー': 'Horse-Shoe', 'テレフォン': 'Telephone', 'シャムロック': 'Shamrock', 'デビルズ・ダイク': 'Devils Dyke', 'ネームレス': 'Nameless',
     'ツリー': 'Tree', 'ブリッジ': 'Bridge', 'リープ': 'Leap', 'ギュンター・ザックス': 'Gunter Sachs', 'マルティノー': 'Martineau', 'ポルターゴ': 'Portago',
     'スリングショット': 'Slingshot', 'フォールアウェイ': 'Fallaway', 'ウェッジ': 'Wedge', 'ルーダーズ・ループ': 'Lueders Loop', 'リンクス1': 'Lynx 1', 'リンクス2': 'Lynx 2', 'シヴァー': 'Shiver',
-    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve', 'クリフサイド': 'Cliffside', 'ホワイトフェイス': 'Whiteface', 'デビルズ・ハイウェイ': "Devil's Highway", 'シェイディ2': 'Shady II', 'ラビリンス': 'Labyrinth', 'ベナムズ・ベンド': "Benham's Bend", 'シケイン': 'Chicane', 'ハート': 'The Heart', 'ダブルS': 'Double S', 'オメガ': 'Omega', 'フィニッシュコーナー': 'Finish Corner', 'サニーコーナー': 'Sunny Corner', 'スノーウィーコーナー': 'Snowy Corner', 'アルバーツ・アレー': "Albert's Alley", 'ワサッチ': 'Wasatch', 'フィニッシュカーブ': 'Finish Curve' };
+    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve', 'クリフサイド': 'Cliffside', 'ホワイトフェイス': 'Whiteface', 'デビルズ・ハイウェイ': "Devil's Highway", 'シェイディ2': 'Shady II', 'ラビリンス': 'Labyrinth', 'ベナムズ・ベンド': "Benham's Bend", 'シケイン': 'Chicane', 'ハート': 'The Heart', 'ダブルS': 'Double S', 'オメガ': 'Omega', 'フィニッシュコーナー': 'Finish Corner', 'サニーコーナー': 'Sunny Corner', 'スノーウィーコーナー': 'Snowy Corner', 'アルバーツ・アレー': "Albert's Alley", 'ワサッチ': 'Wasatch', 'フィニッシュカーブ': 'Finish Curve', 'シャンプラ': 'Champlas', 'ガンチョ': 'Gancio', 'イル・ムーロ': 'Il Muro', 'ジェメッリ': 'Gemelli', 'トロ': 'Toro', 'チェザーナ': 'Cesana', 'ニーノ・ビッビア': 'Nino Bibbia', 'ムゼオ': 'Museo', 'シャベルトン': 'Chaberton', 'ラヴァトリーチェ': 'Lavatrice', 'コンプレッショーネ': 'Compressione', 'パウル・ヒルドガルトナー': 'Paul Hildgartner', 'パリオル': 'Pariol', 'エウジェニオ・モンティ': 'Eugenio Monti', 'ヴァッツマン': 'Watzmann', 'グリュンシュタイン': 'Grünstein', 'ブリュッケン': 'Brücke', 'トイフェルスミューレ': 'Teufelsmühle', 'シュランゲングルーベ': 'Schlangengrube', 'イェナー': 'Jenner', 'トゥルボドローム': 'Turbodrom', 'ケールシュタイン': 'Kehlstein', 'ヨーゼフ・フェント': 'Josef Fendt', 'エコーヴァント': 'Echowand' };
   const curveName = n => n ? L(n, CURVE_EN[n] || n) : '';
   // 国旗（ISO 2文字 → 絵文字）
   const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : '';
@@ -1674,13 +1757,13 @@ if (typeof document !== 'undefined') (function () {
     oly.sort((a, b) => COURSES[a].games[0] - COURSES[b].games[0]);
     const groups = [[L('オリンピックのコース（開催年の順）', 'Olympic tracks (by year)'), oly], [L('そのほかのコース', 'Other tracks'), other]].filter(g => g[1].length);
     const rows = groups.reduce((a, g) => a + Math.ceil(g[1].length / LIST_COLS), 0);
-    const HDR = 22, top = 180, bottom = 606, gap = 7, cw = 128;
+    const HDR = 20, top = 166, bottom = 607, gap = 5, cw = 128;
     const ch = Math.min(100, (bottom - top - HDR * groups.length) / rows - gap);
     const x0 = (W - (LIST_COLS * cw + (LIST_COLS - 1) * gap)) / 2;
     const cells = [], heads = [];
     let y = top;
     for (const [name, idx] of groups) {
-      heads.push({ name, x: x0, y: y + 15 }); y += HDR;
+      heads.push({ name, x: x0, y: y + 14 }); y += HDR;
       idx.forEach((i, k) => cells.push({ i, x: x0 + (k % LIST_COLS) * (cw + gap), y: y + Math.floor(k / LIST_COLS) * (ch + gap), w: cw, h: ch }));
       y += Math.ceil(idx.length / LIST_COLS) * (ch + gap);
     }
@@ -1701,8 +1784,8 @@ if (typeof document !== 'undefined') (function () {
     ctx.fillStyle = 'rgba(13,27,42,0.62)'; ctx.fillRect(0, 0, W, H);
     panel(30, 110, W - 60, 562);
     const done = DONE.filter(Boolean).length;
-    centerText(L('全 ' + COURSES.length + ' コース', 'All ' + COURSES.length + ' courses'), 150, 24, '#ffffff', '900');
-    centerText(L('完走 ' + done + ' / ' + COURSES.length + '　・　タップで選択、もう一度タップで決定', 'Finished ' + done + ' / ' + COURSES.length + '  ·  tap to pick, tap again to confirm'), 172, 11.5, '#9fc3e0', '700');
+    centerText(L('全 ' + COURSES.length + ' コース', 'All ' + COURSES.length + ' courses'), 140, 22, '#ffffff', '900');
+    centerText(L('完走 ' + done + ' / ' + COURSES.length + '　・　タップで選択、もう一度タップで決定', 'Finished ' + done + ' / ' + COURSES.length + '  ·  tap to pick, tap again to confirm'), 159, 11, '#9fc3e0', '700');
     const F = (w, sz) => w + ' ' + sz + 'px system-ui,"Hiragino Sans",sans-serif';
     const lay = listLayout();
     for (const h of lay.heads) {
@@ -1722,7 +1805,8 @@ if (typeof document !== 'undefined') (function () {
       ctx.restore();
       // 文字
       // 文字はカードの右端（6px手前）までに収める。入らなければ文字を小さくする
-      const tx = c.x + 44, maxW = c.x + c.w - 6 - tx, y0 = c.y + c.h / 2 - 20;
+      const compact = c.h < 64;
+      const tx = c.x + 44, maxW = c.x + c.w - 6 - tx, y0 = compact ? c.y + c.h / 2 - 9 : c.y + c.h / 2 - 20;
       const fit = (t, y, w, size, col) => {
         ctx.fillStyle = col; let sz = size;
         do { ctx.font = F(w, sz); sz -= 0.5; } while (sz > 7.5 && ctx.measureText(t).width > maxW);
@@ -1730,9 +1814,15 @@ if (typeof document !== 'undefined') (function () {
       };
       ctx.textAlign = 'left';
       fit((def.games ? def.games.join('・') + L('年', '') : def.cc ? '' : L('オリジナル', 'Original')) + ' ' + flag(def.cc), y0, 'bold', 11, def.games ? '#ffd166' : '#9fc3e0');
-      fit(def.name, y0 + 15, '900', 12, sel ? '#ffd166' : '#ffffff');
-      fit(th.m + 'm・' + th.curves + L('カーブ', ' crv'), y0 + 30, 'bold', 10.5, '#9fc3e0');
-      fit(pbv ? '✓ ' + fmt(pbv.t) : L('未完走', 'not yet'), y0 + 45, '800', 11, pbv ? '#7ee081' : 'rgba(255,255,255,0.45)');
+      if (compact) {
+        fit(def.name, y0 + 13, '900', 11.5, sel ? '#ffd166' : '#ffffff');
+        if (pbv) fit('✓ ' + fmt(pbv.t), y0 + 26, '800', 10.5, '#7ee081');
+        else fit(th.m + 'm・' + th.curves + L('カーブ', ' crv'), y0 + 26, 'bold', 10, '#9fc3e0');
+      } else {
+        fit(def.name, y0 + 15, '900', 12, sel ? '#ffd166' : '#ffffff');
+        fit(th.m + 'm・' + th.curves + L('カーブ', ' crv'), y0 + 30, 'bold', 10.5, '#9fc3e0');
+        fit(pbv ? '✓ ' + fmt(pbv.t) : L('未完走', 'not yet'), y0 + 45, '800', 11, pbv ? '#7ee081' : 'rgba(255,255,255,0.45)');
+      }
     }
     ctx.textAlign = 'left';
   }
