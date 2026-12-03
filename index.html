@@ -207,6 +207,30 @@ const COURSES = [
     ],
   },
   {
+    // 手稲山（日本／1972年札幌大会コース）日本で初めてのボブスレーコース。1972年完成、のちに閉鎖・解体
+    //  ボブ距離 1,563.7m・高低差 132m・平均 8.4%・最大 15%（1972年公式報告書）
+    //  形 … 手稲山ボブスレー競技場のコース図（C-1〜C-13）の線から角度と長さを計算し、1,563.7m に縮尺。
+    //       勾配 … 同じ図の高低差の図から、区間ごとに読み取り
+    id: 'teine', games: [1972], name: 'TEINE', sub: '手稲山（1972年札幌大会コース）', subEn: 'Mt. Teine (1972 Sapporo Games track)', cc: 'JP', country: ['日本', 'Japan'],
+    feat: ['日本初のボブスレーコース。前半と終盤に急な下りがある', "Japan's first bob track, with steep drops early and late"], best: 'bobsled_pb_teine_v1', theme: 'heavy', rec: [4.96, 23.28, 35.54, 48.68, 60.77, 71.52],
+    startLen: 1800, startG: 0.050, finLen: 1320, finG: 0.063, len: 1564, gk: 1.019,
+    layout: [
+      { a:   96, R:   900, g: 0.058, gap:   960 },
+      { a: -105, R:   840, g: 0.090, gap:  3920 },
+      { a:  135, R:   710, g: 0.140, gap:  1080 },
+      { a:  -19, R:  2130, g: 0.150, gap:  1200 },
+      { a:   57, R:  1420, g: 0.145, gap:   920 },
+      { a:  -96, R:   950, g: 0.045, gap:  2680 },
+      { a:  -94, R:  1160, g: 0.040, gap:  3240 },
+      { a:  162, R:  1010, g: 0.051, gap:  2280 },
+      { a:   18, R:  3040, g: 0.064, gap:  3840 },
+      { a: -160, R:   860, g: 0.125, gap:  2200 },
+      { a:   -9, R:  5680, g: 0.081, gap:  2520 },
+      { a:  146, R:   940, g: 0.095, gap:  3280 },
+      { a: -168, R:  1020, g: 0.116, gap:     0 },
+    ],
+  },
+  {
     // イグルス（オーストリア／インスブルック）Olympia Eiskanal Igls。1976年大会コース
     //  距離 1,270m・14カーブ・高低差 98m（Wikipedia）
     //  形 … Wikimedia の地図（Kunsteisbahn_Bob-Rodel_Igls_(Karte).png）の赤線から角度と長さを計算。
@@ -860,6 +884,9 @@ if (typeof document !== 'undefined') (function () {
       mtn: [['#f6f9fc', '#b3c5d8'], ['#e9eff6', '#8fa6bf'], ['#4f6d6a', '#3f5b58']], tree: [['#1f5a3d', '#2c7650'], ['#1b4d44', '#2a6b5c']], treeSnow: true, flakes: true },
     dry: { fog: '#e6e0d3', ground: '#b8a07a', base: '#cbb893', sky: ['#4a83c2', '#93b9de', '#d9e1e4', '#ebe5d8'],
       mtn: [['#c9bba1', '#a5937a'], ['#a8936f', '#7e6b4f'], ['#5d5f43', '#4b4d36']], tree: [['#33503a', '#416347'], ['#3a4a33', '#4b5d40']], treeSnow: false, flakes: false },
+    // heavy＝豪雪（札幌・手稲山）。くもり空、真っ白な山、雪をかぶった木、降る雪はふつうの3倍
+    heavy: { fog: '#e4e9ee', ground: '#f7f9fb', base: '#f1f4f7', sky: ['#7d8c9c', '#a9b6c3', '#d3dbe2', '#e9edf1'],
+      mtn: [['#fbfcfd', '#c9d3dd'], ['#f3f6f9', '#b4c1cd'], ['#6f817f', '#5d6f6c']], tree: [['#2a5a45', '#36705a'], ['#28534b', '#356a5f']], treeSnow: 'heavy', flakes: true, flakeK: 3 },
   };
   let TH = THEMES.snow;
   let FOG = hex(TH.fog);
@@ -2050,6 +2077,16 @@ if (typeof document !== 'undefined') (function () {
       ctx.lineTo(x1, y1);
       ctx.closePath(); ctx.fill();
     }
+    if (TH.treeSnow === 'heavy') {
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      for (let i = 0; i < 3; i++) {
+        const f0 = 0.15 + i * 0.25, f1 = Math.min(1, f0 + 0.55), ww = w * (1 - i * 0.25), fm = f1 - (f1 - f0) * 0.5;
+        const x1 = bx + dx * f1, y1 = by + dy * f1, xm = bx + dx * fm, ym = by + dy * fm;
+        ctx.beginPath(); ctx.moveTo(x1, y1);
+        ctx.lineTo(xm + px * ww * 0.5, ym + py * ww * 0.5); ctx.lineTo(xm - px * ww * 0.5, ym - py * ww * 0.5);
+        ctx.closePath(); ctx.fill();
+      }
+    }
     if (TH.treeSnow) {
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.beginPath();
@@ -2062,12 +2099,14 @@ if (typeof document !== 'undefined') (function () {
   }
 
   // ---- スピード感：舞う雪、画面端の流れ、周辺の暗さ ----
-  const flakes = Array.from({ length: 48 }, () => ({ x: (Math.random() * 2 - 1) * 320, y: (Math.random() * 2 - 1) * 200, z: 40 + Math.random() * 1100 }));
+  const FLAKE_N = 48;
+  const flakes = Array.from({ length: FLAKE_N * 3 }, () => ({ x: (Math.random() * 2 - 1) * 320, y: (Math.random() * 2 - 1) * 200, z: 40 + Math.random() * 1100, ph: Math.random() * 6.28 }));
   function updateFX(dt) {
     const v = (mode === 'play' && S.phase !== 'push' ? S.v : S.v * 0.5) + 30;
     for (const f of flakes) {
       f.pz = f.z;
-      f.z -= v * dt; f.y -= 25 * dt;
+      f.z -= v * dt; f.y -= (TH.flakeK ? 40 : 25) * dt;
+      if (TH.flakeK) f.x += Math.sin(clock / 700 + f.ph) * 18 * dt;
       if (f.z < 25) { f.z = 900 + Math.random() * 300; f.pz = f.z; f.x = (Math.random() * 2 - 1) * 320; f.y = (Math.random() * 2 - 1) * 200; }
     }
   }
@@ -2075,13 +2114,19 @@ if (typeof document !== 'undefined') (function () {
   function drawSpeedFX() {
     const kmh = S.v * KMH;
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round';
-    if (TH.flakes) for (const f of flakes) {
+    // 大雪でも操作のじゃまにならないよう、増えた分は少し薄く・細くする
+    const nF = TH.flakes ? Math.round(FLAKE_N * (TH.flakeK || 1)) : 0;
+    for (let i = 0; i < nF; i++) {
+      const f = flakes[i], extra = i >= FLAKE_N;
       const x = W / 2 + FOCAL * f.x / f.z, y = CY - FOCAL * f.y / f.z;
       const x0 = W / 2 + FOCAL * f.x / (f.pz + 6), y0 = CY - FOCAL * f.y / (f.pz + 6);
-      const sz = Math.min(3.2, 260 / f.z);
-      ctx.globalAlpha = Math.min(1, (1100 - f.z) / 300) * 0.8;
-      ctx.lineWidth = sz;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
+      const heavy = !!TH.flakeK, sz = Math.min(heavy ? (extra ? 3 : 4.2) : 3.2, (heavy ? 340 : 260) / f.z);
+      const al = Math.min(1, (1100 - f.z) / 300) * (extra ? 0.6 : 0.85);
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y);
+      // 大雪：白い景色でも見えるよう、雪粒のまわりに薄い影
+      if (heavy) { ctx.globalAlpha = al * 0.35; ctx.strokeStyle = 'rgb(70,90,115)'; ctx.lineWidth = sz + 1.6; ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; }
+      ctx.globalAlpha = heavy ? al : al * 0.94;
+      ctx.lineWidth = sz; ctx.stroke();
     }
     ctx.globalAlpha = 1;
     if (kmh > 70) {
