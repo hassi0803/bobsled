@@ -232,6 +232,35 @@ const COURSES = [
     ],
   },
   {
+    // ラ・プラーニュ（フランス／1992年アルベールビル大会コース。2030年大会でも使用予定）
+    //  ボブ距離 1,507.5m・19カーブ・高低差 124.5m・平均 8.29%（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(FRA)_La_Plagne.svg）の線から角度と長さを計算。
+    //       最後のカーブの約30m先をゴールとして、そこまでを 1,507m に縮尺。
+    //       図で見分けられる曲がりは17（最後の大ループは右80°と右190°の2つに分けた）
+    id: 'laplagne', games: [1992], name: 'LA PLAGNE', sub: 'ラ・プラーニュ（1992年大会コース）', subEn: 'La Plagne (1992 Games track)', cc: 'FR', country: ['フランス', 'France'],
+    feat: ['直線がほとんどなく、左右の大きなヘアピンが休みなく続く', 'Almost no straights: big hairpins one after another'], best: 'bobsled_pb_laplagne_v1', rec: [4.96, 20.61, 32.88, 44.36, 55.01, 65.74],
+    startLen: 200, startG: 0.11, finLen: 1200, finG: 0.03, len: 1507, gk: 1.007,
+    layout: [
+      { a:   39, R:  2080, g: 0.100, gap:     0 },
+      { a:  -45, R:  4470, g: 0.098, gap:     0 },
+      { a:  188, R:  1500, g: 0.096, gap:   120 },
+      { a:   23, R:  1530, g: 0.094, gap:     0 },
+      { a: -190, R:   810, g: 0.092, gap:  2200 },
+      { a:   10, R:  8290, g: 0.091, gap:     0, bank: 0.5 },
+      { a:  -28, R:  1640, g: 0.089, gap:     0 },
+      { a:  191, R:   810, g: 0.087, gap:   320 },
+      { a:   25, R:  4020, g: 0.085, gap:     0 },
+      { a: -183, R:  1050, g: 0.083, gap:     0 },
+      { a:   40, R:  2510, g: 0.081, gap:     0 },
+      { a:  -58, R:  2520, g: 0.079, gap:     0 },
+      { a:  140, R:  1070, g: 0.078, gap:     0 },
+      { a: -225, R:   960, g: 0.076, gap:     0 },
+      { a:   42, R:  2010, g: 0.074, gap:    80 },
+      { a:   80, R:  1340, g: 0.072, gap:  2480 },
+      { a:  190, R:   970, g: 0.070, gap:     0 },
+    ],
+  },
+  {
     // リレハンメル（ノルウェー／1994年大会コース）Hunderfossen
     //  ボブ競技距離 1,365m・16カーブ・高低差 114m・平均 8.5%・最大 15%・最高約130km/h（全長 1,710m）
     //  形 … Wikimedia の形の図（Track_Profile_(NOR)_Lillehammer.svg）の線から角度と長さを計算。
@@ -450,6 +479,39 @@ const COURSES = [
       { a:  -46, R:  1380, g: 0.085, gap:  1040, name: 'ツィールクライゼル1' },
       { a:  -92, R:  1111, g: 0.085, gap:     0, name: 'ツィールクライゼル2' },
       { a:  -92, R:  1131, g: 0.085, gap:     0, name: 'ツィールクライゼル3' },
+    ],
+  },
+  {
+    // レークプラシッド（アメリカ）Mt. Van Hoevenberg（2000年完成の今のコース。1932・1980年五輪は隣の旧コース）
+    //  ボブ距離 1,455m・20カーブ・高低差 128m（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(USA)_Lake_Placid.svg）の線から角度と長さを計算。
+    //       最後のカーブの約25m先をゴールとして、そこまでを 1,455m に縮尺。
+    //       図の曲がり18個を、名前付きカーブ（クリフサイド〜ハート）の順に当てはめ、
+    //       図に描かれていない直線上の小さなシケイン（C15・C16）を足して20カーブ（シケインの形は推定）
+    id: 'lakeplacid', name: 'LAKE PLACID', sub: 'レークプラシッド', subEn: 'Lake Placid', cc: 'US', country: ['アメリカ', 'USA'],
+    feat: ['名前付きの難所が続くコース。最後はハート形の大きなループ', 'Famous named sections, ending in the heart-shaped loop'], best: 'bobsled_pb_lakeplacid_v1', rec: [4.96, 20.04, 32.84, 44.26, 55.28, 65.84],
+    startLen: 1440, startG: 0.11, finLen: 1000, finG: 0.03, len: 1455, gk: 0.954,
+    layout: [
+      { a:  143, R:   700, g: 0.110, gap:  1280 },
+      { a:  -25, R:  3950, g: 0.108, gap:   240, name: 'クリフサイド' },
+      { a:  -55, R:  1220, g: 0.107, gap:  1960, name: 'クリフサイド' },
+      { a: -137, R:   580, g: 0.105, gap:   200, name: 'ホワイトフェイス' },
+      { a:   83, R:   960, g: 0.104, gap:   560, name: 'デビルズ・ハイウェイ' },
+      { a:   80, R:   770, g: 0.102, gap:   760, name: 'デビルズ・ハイウェイ' },
+      { a:  -85, R:   830, g: 0.101, gap:   640, name: 'デビルズ・ハイウェイ' },
+      { a:   24, R:  2790, g: 0.099, gap:     0, name: 'デビルズ・ハイウェイ' },
+      { a:  -39, R:  1760, g: 0.097, gap:  1200, name: 'デビルズ・ハイウェイ' },
+      { a:  169, R:   870, g: 0.096, gap:  1360, name: 'シェイディ2' },
+      { a:  -30, R:  2760, g: 0.094, gap:   840, name: 'ラビリンス' },
+      { a:   24, R:  3160, g: 0.093, gap:   280, name: 'ラビリンス' },
+      { a:  -41, R:  1930, g: 0.091, gap:   680, name: 'ラビリンス' },
+      { a:   69, R:  1250, g: 0.089, gap:  1200, name: 'ベナムズ・ベンド' },
+      { a:   12, R:  2200, g: 0.088, gap:   800, bank: 0.3, name: 'シケイン' },
+      { a:  -12, R:  2200, g: 0.086, gap:  1200, bank: 0.3, name: 'シケイン' },
+      { a: -166, R:   990, g: 0.085, gap:   640, name: 'ハート' },
+      { a:   32, R:  2640, g: 0.083, gap:   320, name: 'ハート' },
+      { a: -155, R:  1000, g: 0.082, gap:  1240, name: 'ハート' },
+      { a:   56, R:  1510, g: 0.080, gap:     0 },
     ],
   },
   {
@@ -785,7 +847,7 @@ if (typeof document !== 'undefined') (function () {
     'ナッシュ・ディクソン': 'Nash-Dixon', 'ホースシュー': 'Horse-Shoe', 'テレフォン': 'Telephone', 'シャムロック': 'Shamrock', 'デビルズ・ダイク': 'Devils Dyke', 'ネームレス': 'Nameless',
     'ツリー': 'Tree', 'ブリッジ': 'Bridge', 'リープ': 'Leap', 'ギュンター・ザックス': 'Gunter Sachs', 'マルティノー': 'Martineau', 'ポルターゴ': 'Portago',
     'スリングショット': 'Slingshot', 'フォールアウェイ': 'Fallaway', 'ウェッジ': 'Wedge', 'ルーダーズ・ループ': 'Lueders Loop', 'リンクス1': 'Lynx 1', 'リンクス2': 'Lynx 2', 'シヴァー': 'Shiver',
-    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve' };
+    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve', 'クリフサイド': 'Cliffside', 'ホワイトフェイス': 'Whiteface', 'デビルズ・ハイウェイ': "Devil's Highway", 'シェイディ2': 'Shady II', 'ラビリンス': 'Labyrinth', 'ベナムズ・ベンド': "Benham's Bend", 'シケイン': 'Chicane', 'ハート': 'The Heart' };
   const curveName = n => n ? L(n, CURVE_EN[n] || n) : '';
   // 国旗（ISO 2文字 → 絵文字）
   const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : '';
