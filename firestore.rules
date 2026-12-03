@@ -1,10 +1,11 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // ランキング：boards/{コース__all または コース__g_合言葉}/scores/{プレイヤーID}
+    // ランキング：boards/{コース__all または コース__g_合言葉}[__期間]/scores/{プレイヤーID}
+    // 期間：d_2026-11-18（日）/ w_2026-W47（週）/ m_2026-11（月）/ y_2026（年）。なければ全期間
     match /boards/{board}/scores/{uid} {
       // 誰でも見られる
-      allow read: if board.matches('^(ice|nagano)__(all|g_[^/]{1,20})$');
+      allow read: if board.matches('^[a-z]{2,16}__(all|g_[^/_]{1,20})(__(d_[0-9]{4}-[0-9]{2}-[0-9]{2}|w_[0-9]{4}-W[0-9]{2}|m_[0-9]{4}-[0-9]{2}|y_[0-9]{4}))?$');
 
       // 書けるのは自分の記録だけ。中身の形と、ありえないタイムをここではじく
       allow create: if validRun(board, uid);
@@ -17,11 +18,12 @@ service cloud.firestore {
       let d = request.resource.data;
       let sp = d.splits;
       return request.auth != null && request.auth.uid == uid
-        && board.matches('^(ice|nagano)__(all|g_[^/]{1,20})$')
-        && d.keys().hasOnly(['name', 't', 'splits', 'crashed', 'ts'])
+        && board.matches('^[a-z]{2,16}__(all|g_[^/_]{1,20})(__(d_[0-9]{4}-[0-9]{2}-[0-9]{2}|w_[0-9]{4}-W[0-9]{2}|m_[0-9]{4}-[0-9]{2}|y_[0-9]{4}))?$')
+        && d.keys().hasOnly(['name', 'cc', 't', 'splits', 'crashed', 'ts'])
         && d.keys().hasAll(['name', 't', 'splits', 'crashed', 'ts'])
         && d.name is string && d.name.size() >= 1 && d.name.size() <= 12
         && d.crashed is bool
+        && (!('cc' in d) || (d.cc is string && d.cc.matches('^([A-Z]{2})?$')))
         && d.ts == request.time
         && d.t is number && d.t >= 45 && d.t <= 300
         && sp is list && sp.size() == 5
