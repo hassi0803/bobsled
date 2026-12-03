@@ -175,26 +175,35 @@ function wallTop(b, fh = floorOf(b)) {
 // =====================================================================
 const COURSES = [
   {
-    id: 'ice', name: 'ICE RUN', sub: '架空コース', subEn: 'Original track', cc: '', country: ['オリジナル', 'Original'],
-    feat: ['300°回り続ける大カーブと左右の切り返し。直線が短く忙しい', 'A 300° near-loop, quick S-bends and short straights'], best: 'bobsled_pb_ice_v4', rec: [4.92, 20.47, 32.03, 42.55, 52.50, 62.45],
-    startLen: 1200, startG: 0.10, finLen: 1600, finG: 0.06, len: 1609, gk: 1.10,
+    // サンモリッツ＝ツェレリーナ（スイス）Olympia Bob Run St. Moritz–Celerina
+    //  距離 1,722m・高低差 130m。世界で唯一の天然氷のコース（1904年〜）
+    //  形 … Wikimedia の線画コース図（St._Moritz_Bobrun-track_map_english.svg）の中心線から角度と長さを計算。
+    //       カーブ名は公式の案内図（olympia-bobrun.ch）の順。スネーク1・2 は図に曲がりとして現れないため省略
+    //  確認 … IBSFの形の図（Track_Profile_(SUI)_St_Moritz.svg）とも同じ形（細かいカーブはまとめて描かれている）。
+    //  勾配 … 実際は速度がゴールまで上がり続け、ゴール付近で約140km/h（2020年W杯の計測）。
+    //          そのため上を 8%・下を 12% にして、下ほど急になるようにした（区間ごとの値は推定）
+    id: 'moritz', games: [1928, 1948], name: 'ST. MORITZ', sub: 'サンモリッツ（1928・1948年大会コース）', subEn: 'St. Moritz (1928 & 1948 Games track)', cc: 'CH', country: ['スイス', 'Switzerland'],
+    feat: ['世界で唯一の天然氷のコース。長い直線のあとに大カーブが続く', 'The only natural-ice track: a long straight, then big curves'], best: 'bobsled_pb_moritz_v1', rec: [4.96, 25.00, 40.69, 54.44, 67.37, 79.40],
+    startLen: 400, startG: 0.11, finLen: 400, finG: 0.06, len: 1722, gk: 0.776,
     layout: [
-      { a:   70, R: 1500, g: 0.10, gap: 500 },
-      { a: -100, R: 1250, g: 0.12, gap: 450 },
-      { a:  180, R: 1100, g: 0.11, gap: 600 },
-      { a:  -80, R: 1300, g: 0.13, gap: 350 },
-      { a:   55, R: 1000, g: 0.12, gap: 120, lab: true },
-      { a: -105, R: 900,  g: 0.12, gap: 120, lab: true },
-      { a:   60, R: 1000, g: 0.12, gap: 550, lab: true },
-      { a: -120, R: 1150, g: 0.13, gap: 500 },
-      { a:  300, R: 1050, g: 0.10, gap: 450 },
-      { a:  -90, R: 1300, g: 0.12, gap: 400 },
-      { a:   60, R: 1600, g: 0.14, gap: 500 },
-      { a: -180, R: 1100, g: 0.11, gap: 550 },
-      { a:  110, R: 1200, g: 0.12, gap: 400 },
-      { a:  -70, R: 1450, g: 0.13, gap: 450 },
-      { a:   95, R: 1150, g: 0.12, gap: 350 },
-      { a:  -60, R: 1700, g: 0.10, gap: 0 },
+      { a:  -10, R: 16400, g: 0.080, gap:  1440, bank: 0, name: 'キンク1' },
+      { a:   -7, R: 14360, g: 0.082, gap:  3000, bank: 0, name: 'キンク2' },
+      { a:  -98, R:  2430, g: 0.085, gap:   280, name: 'ウォール' },
+      { a:  -44, R:  2200, g: 0.087, gap:     4 },
+      { a:  200, R:  1150, g: 0.089, gap:    80, name: 'サニー' },
+      { a:  -25, R:  3030, g: 0.092, gap:    80, name: 'モンティズ・ボルト' },
+      { a:   15, R:  3170, g: 0.094, gap:  2640, name: 'ナッシュ・ディクソン' },
+      { a: -174, R:  1250, g: 0.096, gap:   120, name: 'ホースシュー' },
+      { a:   41, R:  2880, g: 0.099, gap:   320, name: 'テレフォン' },
+      { a:   48, R:  1760, g: 0.101, gap:   320, name: 'シャムロック' },
+      { a:  -90, R:  2250, g: 0.104, gap:     0, name: 'デビルズ・ダイク' },
+      { a:  -24, R:  2280, g: 0.106, gap:   520, name: 'ネームレス' },
+      { a:   65, R:  2310, g: 0.108, gap:     0, name: 'ツリー' },
+      { a:   96, R:  2310, g: 0.111, gap:  1360, name: 'ブリッジ' },
+      { a:   10, R:  5810, g: 0.113, gap:   400, name: 'リープ' },
+      { a:   13, R:  5810, g: 0.115, gap:   560, name: 'ギュンター・ザックス' },
+      { a: -120, R:  1810, g: 0.118, gap:     0, name: 'マルティノー' },
+      { a: -103, R:  1810, g: 0.120, gap:     0, name: 'ポルターゴ' },
     ],
   },
   {
@@ -202,7 +211,7 @@ const COURSES = [
     //  距離 1,270m・14カーブ・高低差 98m（Wikipedia）
     //  形 … Wikimedia の地図（Kunsteisbahn_Bob-Rodel_Igls_(Karte).png）の赤線から角度と長さを計算。
     //       ボブスタート直後のごく小さな左は直線として扱う（公式の14カーブに合わせる）。クライゼルは立体交差してほぼ一回転
-    id: 'igls', name: 'IGLS', sub: 'イグルス（1976年大会コース）', subEn: 'Igls (1976 Games track)', cc: 'AT', country: ['オーストリア', 'Austria'],
+    id: 'igls', games: [1976], name: 'IGLS', sub: 'イグルス（1976年大会コース）', subEn: 'Igls (1976 Games track)', cc: 'AT', country: ['オーストリア', 'Austria'],
     feat: ['短くてスピードも控えめな初心者向けコース。途中にほぼ一回転する大カーブ', 'A short, gentler track for beginners, with one near-full loop'], best: 'bobsled_pb_igls_v1', rec: [4.96, 18.57, 29.21, 38.98, 48.61, 58.44],
     startLen: 2240, startG: 0.10, finLen: 1200, finG: 0.05, len: 1270, gk: 0.97,
     layout: [
@@ -223,11 +232,39 @@ const COURSES = [
     ],
   },
   {
+    // リレハンメル（ノルウェー／1994年大会コース）Hunderfossen
+    //  ボブ競技距離 1,365m・16カーブ・高低差 114m・平均 8.5%・最大 15%・最高約130km/h（全長 1,710m）
+    //  形 … Wikimedia の形の図（Track_Profile_(NOR)_Lillehammer.svg）の線から角度と長さを計算。
+    //       最後のカーブの約26m先をゴールとして、そこまでを 1,365m に縮尺（残りは減速区間）
+    //  カーブ番号の割り当て・勾配の配分は推定
+    id: 'lillehammer', games: [1994], name: 'LILLEHAMMER', sub: 'リレハンメル（1994年大会コース）', subEn: 'Lillehammer (1994 Games track)', cc: 'NO', country: ['ノルウェー', 'Norway'],
+    feat: ['短めのコース。後半は左右の大きなカーブが休みなく続く', 'A shortish track; the second half is non-stop big curves'], best: 'bobsled_pb_lillehammer_v1', rec: [4.96, 19.86, 31.60, 42.18, 51.78, 62.03],
+    startLen: 400, startG: 0.11, finLen: 1040, finG: 0.03, len: 1365, gk: 0.964,
+    layout: [
+      { a:  -33, R:  4220, g: 0.100, gap:   440 },
+      { a:   49, R:  2630, g: 0.099, gap:    40 },
+      { a:  110, R:   580, g: 0.097, gap:   280 },
+      { a: -115, R:   540, g: 0.096, gap:  1760 },
+      { a:  -50, R:  3000, g: 0.095, gap:  2400 },
+      { a:  169, R:   680, g: 0.093, gap:     0 },
+      { a:   62, R:  1730, g: 0.092, gap:   200 },
+      { a:  -60, R:   940, g: 0.091, gap:     0 },
+      { a:   38, R:  5240, g: 0.089, gap:     0 },
+      { a: -152, R:  1010, g: 0.088, gap:     0 },
+      { a:  -40, R:  1940, g: 0.087, gap:   680 },
+      { a:  197, R:  1170, g: 0.085, gap:     0 },
+      { a: -168, R:  1180, g: 0.084, gap:     0 },
+      { a:   80, R:   860, g: 0.083, gap:   560 },
+      { a: -159, R:   840, g: 0.081, gap:     0 },
+      { a:  -89, R:  1980, g: 0.080, gap:   120 },
+    ],
+  },
+  {
     // 長野市ボブスレー・リュージュパーク「スパイラル」（1998年大会）
     //  角度・左右 … 長野市の公式コース図から読み取り
     //  区間の長さ … 滑走カメラ映像（YouTube）の各カーブ・直線の所要時間から速度推定で逆算
     //  競技距離 1,360m・15カーブ。上り坂：9カーブ後（約4%）と 11〜12カーブ間（約10%）
-    id: 'nagano', name: 'NAGANO', sub: '長野（1998年大会コース）', subEn: 'Nagano (1998 Games track)', cc: 'JP', country: ['日本', 'Japan'],
+    id: 'nagano', games: [1998], name: 'NAGANO', sub: '長野（1998年大会コース）', subEn: 'Nagano (1998 Games track)', cc: 'JP', country: ['日本', 'Japan'],
     feat: ['ヘアピンが多く、途中に上り坂が2か所ある珍しいコース', 'Many hairpins and two rare uphill sections'], best: 'bobsled_pb_nagano_v2', rec: [4.93, 18.88, 29.25, 38.79, 49.73, 60.00],
     startLen: 2320, startG: 0.095, finLen: 1800, finG: 0.05, len: 1360, gk: 1.08,
     layout: [
@@ -249,11 +286,123 @@ const COURSES = [
     ],
   },
   {
+    // ウィスラー・スライディングセンター（カナダ／2010年大会）
+    //  距離 1,450m・16カーブ・スタート→最低点 150m 下り、最後の サンダーバード で 17m 上ってゴール
+    //  形 … Wikimedia の線画コース図（Whistler_Sliding_Centre-track_map_english.svg）の中心線から角度と長さを計算
+    //  左右・組み合わせ・C8（半径1000mの「曲がった直線」）・高低差 … 設計書（IBG Gurgel, Final Design 2004）で確認
+    id: 'whistler', games: [2010], name: 'WHISTLER', sub: 'ウィスラー（2010年大会コース）', subEn: 'Whistler (2010 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
+    feat: ['世界最速のコース。急な下りでぐんぐん加速し、最後は上ってゴール', 'The fastest track in the world: steep drops, then an uphill finish'], best: 'bobsled_pb_whistler_v1', rec: [4.95, 18.44, 28.18, 38.21, 48.28, 60.80],
+    startLen: 2400, startG: 0.12, finLen: 2240, finG: -0.10, len: 1450, gk: 1.09,
+    layout: [
+      { a:   79, R:   650, g: 0.14, gap:  1160, name: 'スリングショット' },
+      { a: -150, R:   600, g: 0.18, gap:  1760, name: 'フォールアウェイ' },
+      { a:  -44, R:  1350, g: 0.17, gap:   840, name: 'ウェッジ' },
+      { a:  192, R:   700, g: 0.13, gap:   840 },
+      { a:  -20, R:  2600, g: 0.11, gap:   920 },
+      { a: -166, R:   870, g: 0.11, gap:  1280 },
+      { a:  177, R:   960, g: 0.11, gap:     0, name: 'ルーダーズ・ループ' },
+      { a:    3, R: 40000, g: 0.1, gap:     0, bank: 0 },
+      { a:  -76, R:  1220, g: 0.1, gap:   720, name: 'リンクス1' },
+      { a:  -75, R:  1210, g: 0.1, gap:   680, name: 'リンクス2' },
+      { a:  131, R:  1220, g: 0.1, gap:  1040, name: 'シヴァー' },
+      { a:  -58, R:  1550, g: 0.08, gap:  1200, name: 'ゴールドラッシュ1' },
+      { a:   15, R:  4310, g: 0.08, gap:  1160, name: 'ゴールドラッシュ2' },
+      { a:  -57, R:  1580, g: 0.08, gap:   760, name: 'ゴールドラッシュ3' },
+      { a:   60, R:  1600, g: 0.06, gap:   920, name: 'ゴールドラッシュ4' },
+      { a:  165, R:  1210, g: -0.10, gap:     0, up: true, name: 'サンダーバード' },
+    ],
+  },
+  {
+    // ソチ・サンキ スライディングセンター（ロシア／2014年大会コース）
+    //  ボブ距離 1,500m（IBSFの形の図の表記。Wikipediaでは1,365m）・高低差 131.9m・上り坂3か所・最高約135km/h
+    //  形 … Wikimedia の形の図（Track_Profile_(RUS)_Sochi.svg）の線から角度と長さを計算。
+    //       最後のカーブの約31m先をゴールとして、そこまでを 1,500m に縮尺（残りは減速区間）
+    //       公式は19カーブだが、図で見分けられる曲がりは14。上り坂の位置と勾配は推定
+    id: 'sochi', games: [2014], name: 'SOCHI', sub: 'ソチ（2014年大会コース）', subEn: 'Sochi (2014 Games track)', cc: 'RU', country: ['ロシア', 'Russia'],
+    feat: ['上り坂が3か所ある珍しいコース。左右のヘアピンが次々に来る', 'A rare track with three uphill sections and hairpin after hairpin'], best: 'bobsled_pb_sochi_v1', rec: [4.96, 19.66, 31.33, 42.01, 52.85, 64.61],
+    startLen: 1240, startG: 0.11, finLen: 1240, finG: 0.03, len: 1500, gk: 1.077,
+    layout: [
+      { a:   80, R:   730, g: 0.120, gap:   760 },
+      { a:   85, R:   930, g: 0.118, gap:  1960 },
+      { a: -128, R:   790, g: 0.115, gap:   960 },
+      { a:  -17, R:  3010, g: 0.113, gap:  1200 },
+      { a:  195, R:   760, g: 0.111, gap:  2760, gg: -0.06, up: true },
+      { a: -117, R:   750, g: 0.108, gap:  1520 },
+      { a:   91, R:  1080, g: 0.106, gap:  1960 },
+      { a: -141, R:  1000, g: 0.104, gap:  1240 },
+      { a:  196, R:  1020, g: 0.102, gap:  1280 },
+      { a: -144, R:   930, g: 0.099, gap:  2400, gg: -0.06, up: true },
+      { a:  -63, R:  1260, g: 0.097, gap:  2080 },
+      { a:   40, R:  2160, g: 0.095, gap:  2080, gg: -0.06, up: true },
+      { a:   92, R:  1150, g: 0.092, gap:  1280 },
+      { a:  141, R:  1060, g: 0.090, gap:     0 },
+    ],
+  },
+  {
+    // 平昌（アルペンシア）オリンピック・スライディングセンター（韓国／2018年大会コース）
+    //  ボブ競技距離 1,376m・16カーブ・高低差 116.32m・平均 9.48%・最高約130km/h（全長 2,018m）
+    //  形 … Wikimedia の形の図（Track_Profile_(KOR)_Olympic_Sliding_Centre.svg）の線から角度と長さを計算。
+    //       C16 の約30m先をゴールとして、そこまでを 1,376m に縮尺（残りは減速区間）。FIL の計測機器配置図と同じ形
+    //  C2 ソジュ … バンクが浅い左（bank を弱めて再現）。C9 … 荷重の割に長い左。C10 … C9 のあとの直線にある小さな切り返し（推定）
+    //  C14 オリンピックカーブ … 観客席前の大ヘアピン
+    id: 'pyeongchang', games: [2018], name: 'PYEONGCHANG', sub: '平昌（2018年大会コース）', subEn: 'Pyeongchang (2018 Games track)', cc: 'KR', country: ['韓国', 'South Korea'],
+    feat: ['短く速いコース。中盤のカーブ9から12で大きく差がつく', 'A short, fast track where curves 9 to 12 decide the race'], best: 'bobsled_pb_pyeongchang_v1', rec: [4.96, 19.70, 30.74, 40.99, 51.07, 61.03],
+    startLen: 2160, startG: 0.11, finLen: 1200, finG: 0.03, len: 1376, gk: 0.92,
+    layout: [
+      { a:   54, R:   960, g: 0.11, gap:   400 },
+      { a: -127, R:   620, g: 0.11, gap:   360, bank: 0.45, name: 'ソジュ' },
+      { a:   49, R:  1280, g: 0.11, gap:   400 },
+      { a:  147, R:   840, g: 0.105, gap:  1840 },
+      { a: -177, R:   720, g: 0.1, gap:  1360 },
+      { a:   10, R:  2550, g: 0.1, gap:   720 },
+      { a:  -88, R:  1120, g: 0.095, gap:  1840 },
+      { a:  175, R:   830, g: 0.095, gap:   720 },
+      { a:  -36, R:  1970, g: 0.09, gap:  1200 },
+      { a:   15, R:  1850, g: 0.04, gap:  1720, gg: 0.12 },
+      { a:  -65, R:   900, g: 0.095, gap:    80 },
+      { a: -136, R:  1060, g: 0.095, gap:   840 },
+      { a:   46, R:  1660, g: 0.09, gap:  1800 },
+      { a:  167, R:   940, g: 0.085, gap:  5280, name: 'オリンピックカーブ' },
+      { a:   72, R:  1320, g: 0.08, gap:   160 },
+      { a:   62, R:  1140, g: 0.07, gap:     0 },
+    ],
+  },
+  {
+    // 延慶・国家スライディングセンター「雪遊龍」（中国／2022年大会コース）
+    //  競技距離 約1,615m（全長1,975m）・16カーブ・高低差121m・最大18%・最高約135km/h（FIL / IBSF）
+    //  形 … Wikimedia の形の図（Track_Profile_(CHN)_Yanqing.svg、全長1975mとして縮尺）の線から角度と長さを計算。
+    //       カーブ番号は FIL の解説動画（C3＝女子スタート合流、C6のあと上りのシケイン、C11＝スパイラル、C13〜16＝起伏区間）で照合。
+    //  C11 スパイラル … 370°・約216m。入口8%の上り（6.5m）→ 16%の下り（19.5m）
+    //  C1〜C6・C9 の半径は「開いたカーブ」に合わせて図より大きめ（図は簡略化で詰まっている）。C7・C8（シケインの左右・角度）、C13〜16 の起伏の勾配は推定（要・経験者チェック）
+    id: 'yanqing', games: [2022], name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
+    feat: ['ほぼ一回転する長いループと、ゴール前の上下に波打つ区間が名物', 'A near-full spiral loop and a roller-coaster run to the finish'], best: 'bobsled_pb_yanqing_v1', rec: [4.96, 21.15, 33.19, 45.98, 58.21, 70.93],
+    theme: 'dry',   // 北京の冬は雪が少ない（周りは茶色い山）
+    startLen: 1920, startG: 0.12, finLen: 1200, finG: 0.03, len: 1615, gk: 0.85,
+    layout: [
+      { a: -132, R:   850, g: 0.12, gap:   800 },
+      { a:  144, R:   850, g: 0.13, gap:  1680 },
+      { a: -180, R:   800, g: 0.13, gap:  1680 },
+      { a:  185, R:   800, g: 0.12, gap:  2840 },
+      { a: -156, R:   850, g: 0.11, gap:  1280 },
+      { a:  148, R:   900, g: 0.1, gap:  1200 },
+      { a:  -12, R:  1850, g: -0.03, gap:   600, bank: 0, gg: -0.03, up: true },
+      { a:   12, R:  1850, g: -0.03, gap:  1200, bank: 0, gg: 0.10 },
+      { a: -119, R:  1000, g: 0.11, gap:  1360 },
+      { a:   79, R:  1550, g: 0.11, gap:   720 },
+      { a:  371, R:  1020, g: -0.08, gap:  1960, g2: 0.16, gs: 0.40, name: 'スパイラル' },
+      { a:   67, R:  2430, g: 0.12, gap:  2840, gg: 0.15 },
+      { a:  -70, R:  1090, g: 0.02, gap:     0, name: 'シープ1' },
+      { a:  -83, R:  1090, g: 0.09, gap:  1600, gg: -0.07, up: true, name: 'シープ2' },
+      { a:  -18, R:  6150, g: 0.15, gap:  2400, bank: 0, name: 'シープ3' },
+      { a:  -93, R:  1240, g: 0.06, gap:     0, name: 'シープ4' },
+    ],
+  },
+  {
     // コルティナ・スライディングセンター（2026年大会。旧エウジェニオ・モンティ跡地に新設）
     //  距離 1,750m・16カーブ（Wikipedia / Pizzarotti / FIL）。カーブ名は FIL の紹介記事の順
     //  左右・区間の長さ … 滑走カメラ映像（YouTube）の各カーブ・直線の所要時間から速度推定で逆算
     //  角度 … 公式のコース図が見つからないため、所要時間と速度から推定（要・経験者チェック）
-    id: 'cortina', name: 'CORTINA', sub: 'コルティナ（2026年大会コース）', subEn: 'Cortina (2026 Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
+    id: 'cortina', games: [2026], name: 'CORTINA', sub: 'コルティナ（2026年大会コース）', subEn: 'Cortina (2026 Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
     feat: ['最新の大会コース。3連続の高速カーブと長い直線で高速勝負', 'The newest Games track: a fast triple curve and long straights'], best: 'bobsled_pb_cortina_v1', rec: [4.96, 22.33, 35.16, 46.51, 57.27, 67.96],
     startLen: 1680, startG: 0.095, finLen: 1100, finG: 0.04, len: 1750, gk: 1.15,
     layout: [
@@ -304,150 +453,28 @@ const COURSES = [
     ],
   },
   {
-    // ウィスラー・スライディングセンター（カナダ／2010年大会）
-    //  距離 1,450m・16カーブ・スタート→最低点 150m 下り、最後の サンダーバード で 17m 上ってゴール
-    //  形 … Wikimedia の線画コース図（Whistler_Sliding_Centre-track_map_english.svg）の中心線から角度と長さを計算
-    //  左右・組み合わせ・C8（半径1000mの「曲がった直線」）・高低差 … 設計書（IBG Gurgel, Final Design 2004）で確認
-    id: 'whistler', name: 'WHISTLER', sub: 'ウィスラー（2010年大会コース）', subEn: 'Whistler (2010 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
-    feat: ['世界最速のコース。急な下りでぐんぐん加速し、最後は上ってゴール', 'The fastest track in the world: steep drops, then an uphill finish'], best: 'bobsled_pb_whistler_v1', rec: [4.95, 18.44, 28.18, 38.21, 48.28, 60.80],
-    startLen: 2400, startG: 0.12, finLen: 2240, finG: -0.10, len: 1450, gk: 1.09,
+    id: 'ice', name: 'ICE RUN', sub: '架空コース', subEn: 'Original track', cc: '', country: ['オリジナル', 'Original'],
+    feat: ['300°回り続ける大カーブと左右の切り返し。直線が短く忙しい', 'A 300° near-loop, quick S-bends and short straights'], best: 'bobsled_pb_ice_v4', rec: [4.92, 20.47, 32.03, 42.55, 52.50, 62.45],
+    startLen: 1200, startG: 0.10, finLen: 1600, finG: 0.06, len: 1609, gk: 1.10,
     layout: [
-      { a:   79, R:   650, g: 0.14, gap:  1160, name: 'スリングショット' },
-      { a: -150, R:   600, g: 0.18, gap:  1760, name: 'フォールアウェイ' },
-      { a:  -44, R:  1350, g: 0.17, gap:   840, name: 'ウェッジ' },
-      { a:  192, R:   700, g: 0.13, gap:   840 },
-      { a:  -20, R:  2600, g: 0.11, gap:   920 },
-      { a: -166, R:   870, g: 0.11, gap:  1280 },
-      { a:  177, R:   960, g: 0.11, gap:     0, name: 'ルーダーズ・ループ' },
-      { a:    3, R: 40000, g: 0.1, gap:     0, bank: 0 },
-      { a:  -76, R:  1220, g: 0.1, gap:   720, name: 'リンクス1' },
-      { a:  -75, R:  1210, g: 0.1, gap:   680, name: 'リンクス2' },
-      { a:  131, R:  1220, g: 0.1, gap:  1040, name: 'シヴァー' },
-      { a:  -58, R:  1550, g: 0.08, gap:  1200, name: 'ゴールドラッシュ1' },
-      { a:   15, R:  4310, g: 0.08, gap:  1160, name: 'ゴールドラッシュ2' },
-      { a:  -57, R:  1580, g: 0.08, gap:   760, name: 'ゴールドラッシュ3' },
-      { a:   60, R:  1600, g: 0.06, gap:   920, name: 'ゴールドラッシュ4' },
-      { a:  165, R:  1210, g: -0.10, gap:     0, up: true, name: 'サンダーバード' },
+      { a:   70, R: 1500, g: 0.10, gap: 500 },
+      { a: -100, R: 1250, g: 0.12, gap: 450 },
+      { a:  180, R: 1100, g: 0.11, gap: 600 },
+      { a:  -80, R: 1300, g: 0.13, gap: 350 },
+      { a:   55, R: 1000, g: 0.12, gap: 120, lab: true },
+      { a: -105, R: 900,  g: 0.12, gap: 120, lab: true },
+      { a:   60, R: 1000, g: 0.12, gap: 550, lab: true },
+      { a: -120, R: 1150, g: 0.13, gap: 500 },
+      { a:  300, R: 1050, g: 0.10, gap: 450 },
+      { a:  -90, R: 1300, g: 0.12, gap: 400 },
+      { a:   60, R: 1600, g: 0.14, gap: 500 },
+      { a: -180, R: 1100, g: 0.11, gap: 550 },
+      { a:  110, R: 1200, g: 0.12, gap: 400 },
+      { a:  -70, R: 1450, g: 0.13, gap: 450 },
+      { a:   95, R: 1150, g: 0.12, gap: 350 },
+      { a:  -60, R: 1700, g: 0.10, gap: 0 },
     ],
   },
-  {
-    // サンモリッツ＝ツェレリーナ（スイス）Olympia Bob Run St. Moritz–Celerina
-    //  距離 1,722m・高低差 130m。世界で唯一の天然氷のコース（1904年〜）
-    //  形 … Wikimedia の線画コース図（St._Moritz_Bobrun-track_map_english.svg）の中心線から角度と長さを計算。
-    //       カーブ名は公式の案内図（olympia-bobrun.ch）の順。スネーク1・2 は図に曲がりとして現れないため省略
-    //  確認 … IBSFの形の図（Track_Profile_(SUI)_St_Moritz.svg）とも同じ形（細かいカーブはまとめて描かれている）。
-    //  勾配 … 実際は速度がゴールまで上がり続け、ゴール付近で約140km/h（2020年W杯の計測）。
-    //          そのため上を 8%・下を 12% にして、下ほど急になるようにした（区間ごとの値は推定）
-    id: 'moritz', name: 'ST. MORITZ', sub: 'サンモリッツ', subEn: 'St. Moritz', cc: 'CH', country: ['スイス', 'Switzerland'],
-    feat: ['世界で唯一の天然氷のコース。長い直線のあとに大カーブが続く', 'The only natural-ice track: a long straight, then big curves'], best: 'bobsled_pb_moritz_v1', rec: [4.96, 25.00, 40.69, 54.44, 67.37, 79.40],
-    startLen: 400, startG: 0.11, finLen: 400, finG: 0.06, len: 1722, gk: 0.776,
-    layout: [
-      { a:  -10, R: 16400, g: 0.080, gap:  1440, bank: 0, name: 'キンク1' },
-      { a:   -7, R: 14360, g: 0.082, gap:  3000, bank: 0, name: 'キンク2' },
-      { a:  -98, R:  2430, g: 0.085, gap:   280, name: 'ウォール' },
-      { a:  -44, R:  2200, g: 0.087, gap:     4 },
-      { a:  200, R:  1150, g: 0.089, gap:    80, name: 'サニー' },
-      { a:  -25, R:  3030, g: 0.092, gap:    80, name: 'モンティズ・ボルト' },
-      { a:   15, R:  3170, g: 0.094, gap:  2640, name: 'ナッシュ・ディクソン' },
-      { a: -174, R:  1250, g: 0.096, gap:   120, name: 'ホースシュー' },
-      { a:   41, R:  2880, g: 0.099, gap:   320, name: 'テレフォン' },
-      { a:   48, R:  1760, g: 0.101, gap:   320, name: 'シャムロック' },
-      { a:  -90, R:  2250, g: 0.104, gap:     0, name: 'デビルズ・ダイク' },
-      { a:  -24, R:  2280, g: 0.106, gap:   520, name: 'ネームレス' },
-      { a:   65, R:  2310, g: 0.108, gap:     0, name: 'ツリー' },
-      { a:   96, R:  2310, g: 0.111, gap:  1360, name: 'ブリッジ' },
-      { a:   10, R:  5810, g: 0.113, gap:   400, name: 'リープ' },
-      { a:   13, R:  5810, g: 0.115, gap:   560, name: 'ギュンター・ザックス' },
-      { a: -120, R:  1810, g: 0.118, gap:     0, name: 'マルティノー' },
-      { a: -103, R:  1810, g: 0.120, gap:     0, name: 'ポルターゴ' },
-    ],
-  },  {
-    // 延慶・国家スライディングセンター「雪遊龍」（中国／2022年大会コース）
-    //  競技距離 約1,615m（全長1,975m）・16カーブ・高低差121m・最大18%・最高約135km/h（FIL / IBSF）
-    //  形 … Wikimedia の形の図（Track_Profile_(CHN)_Yanqing.svg、全長1975mとして縮尺）の線から角度と長さを計算。
-    //       カーブ番号は FIL の解説動画（C3＝女子スタート合流、C6のあと上りのシケイン、C11＝スパイラル、C13〜16＝起伏区間）で照合。
-    //  C11 スパイラル … 370°・約216m。入口8%の上り（6.5m）→ 16%の下り（19.5m）
-    //  C1〜C6・C9 の半径は「開いたカーブ」に合わせて図より大きめ（図は簡略化で詰まっている）。C7・C8（シケインの左右・角度）、C13〜16 の起伏の勾配は推定（要・経験者チェック）
-    id: 'yanqing', name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
-    feat: ['ほぼ一回転する長いループと、ゴール前の上下に波打つ区間が名物', 'A near-full spiral loop and a roller-coaster run to the finish'], best: 'bobsled_pb_yanqing_v1', rec: [4.96, 21.15, 33.19, 45.98, 58.21, 70.93],
-    theme: 'dry',   // 北京の冬は雪が少ない（周りは茶色い山）
-    startLen: 1920, startG: 0.12, finLen: 1200, finG: 0.03, len: 1615, gk: 0.85,
-    layout: [
-      { a: -132, R:   850, g: 0.12, gap:   800 },
-      { a:  144, R:   850, g: 0.13, gap:  1680 },
-      { a: -180, R:   800, g: 0.13, gap:  1680 },
-      { a:  185, R:   800, g: 0.12, gap:  2840 },
-      { a: -156, R:   850, g: 0.11, gap:  1280 },
-      { a:  148, R:   900, g: 0.1, gap:  1200 },
-      { a:  -12, R:  1850, g: -0.03, gap:   600, bank: 0, gg: -0.03, up: true },
-      { a:   12, R:  1850, g: -0.03, gap:  1200, bank: 0, gg: 0.10 },
-      { a: -119, R:  1000, g: 0.11, gap:  1360 },
-      { a:   79, R:  1550, g: 0.11, gap:   720 },
-      { a:  371, R:  1020, g: -0.08, gap:  1960, g2: 0.16, gs: 0.40, name: 'スパイラル' },
-      { a:   67, R:  2430, g: 0.12, gap:  2840, gg: 0.15 },
-      { a:  -70, R:  1090, g: 0.02, gap:     0, name: 'シープ1' },
-      { a:  -83, R:  1090, g: 0.09, gap:  1600, gg: -0.07, up: true, name: 'シープ2' },
-      { a:  -18, R:  6150, g: 0.15, gap:  2400, bank: 0, name: 'シープ3' },
-      { a:  -93, R:  1240, g: 0.06, gap:     0, name: 'シープ4' },
-    ],
-  },  {
-    // 平昌（アルペンシア）オリンピック・スライディングセンター（韓国／2018年大会コース）
-    //  ボブ競技距離 1,376m・16カーブ・高低差 116.32m・平均 9.48%・最高約130km/h（全長 2,018m）
-    //  形 … Wikimedia の形の図（Track_Profile_(KOR)_Olympic_Sliding_Centre.svg）の線から角度と長さを計算。
-    //       C16 の約30m先をゴールとして、そこまでを 1,376m に縮尺（残りは減速区間）。FIL の計測機器配置図と同じ形
-    //  C2 ソジュ … バンクが浅い左（bank を弱めて再現）。C9 … 荷重の割に長い左。C10 … C9 のあとの直線にある小さな切り返し（推定）
-    //  C14 オリンピックカーブ … 観客席前の大ヘアピン
-    id: 'pyeongchang', name: 'PYEONGCHANG', sub: '平昌（2018年大会コース）', subEn: 'Pyeongchang (2018 Games track)', cc: 'KR', country: ['韓国', 'South Korea'],
-    feat: ['短く速いコース。中盤のカーブ9から12で大きく差がつく', 'A short, fast track where curves 9 to 12 decide the race'], best: 'bobsled_pb_pyeongchang_v1', rec: [4.96, 19.70, 30.74, 40.99, 51.07, 61.03],
-    startLen: 2160, startG: 0.11, finLen: 1200, finG: 0.03, len: 1376, gk: 0.92,
-    layout: [
-      { a:   54, R:   960, g: 0.11, gap:   400 },
-      { a: -127, R:   620, g: 0.11, gap:   360, bank: 0.45, name: 'ソジュ' },
-      { a:   49, R:  1280, g: 0.11, gap:   400 },
-      { a:  147, R:   840, g: 0.105, gap:  1840 },
-      { a: -177, R:   720, g: 0.1, gap:  1360 },
-      { a:   10, R:  2550, g: 0.1, gap:   720 },
-      { a:  -88, R:  1120, g: 0.095, gap:  1840 },
-      { a:  175, R:   830, g: 0.095, gap:   720 },
-      { a:  -36, R:  1970, g: 0.09, gap:  1200 },
-      { a:   15, R:  1850, g: 0.04, gap:  1720, gg: 0.12 },
-      { a:  -65, R:   900, g: 0.095, gap:    80 },
-      { a: -136, R:  1060, g: 0.095, gap:   840 },
-      { a:   46, R:  1660, g: 0.09, gap:  1800 },
-      { a:  167, R:   940, g: 0.085, gap:  5280, name: 'オリンピックカーブ' },
-      { a:   72, R:  1320, g: 0.08, gap:   160 },
-      { a:   62, R:  1140, g: 0.07, gap:     0 },
-    ],
-  },  {
-    // リレハンメル（ノルウェー／1994年大会コース）Hunderfossen
-    //  ボブ競技距離 1,365m・16カーブ・高低差 114m・平均 8.5%・最大 15%・最高約130km/h（全長 1,710m）
-    //  形 … Wikimedia の形の図（Track_Profile_(NOR)_Lillehammer.svg）の線から角度と長さを計算。
-    //       最後のカーブの約26m先をゴールとして、そこまでを 1,365m に縮尺（残りは減速区間）
-    //  カーブ番号の割り当て・勾配の配分は推定
-    id: 'lillehammer', name: 'LILLEHAMMER', sub: 'リレハンメル（1994年大会コース）', subEn: 'Lillehammer (1994 Games track)', cc: 'NO', country: ['ノルウェー', 'Norway'],
-    feat: ['短めのコース。後半は左右の大きなカーブが休みなく続く', 'A shortish track; the second half is non-stop big curves'], best: 'bobsled_pb_lillehammer_v1', rec: [4.96, 19.86, 31.60, 42.18, 51.78, 62.03],
-    startLen: 400, startG: 0.11, finLen: 1040, finG: 0.03, len: 1365, gk: 0.964,
-    layout: [
-      { a:  -33, R:  4220, g: 0.100, gap:   440 },
-      { a:   49, R:  2630, g: 0.099, gap:    40 },
-      { a:  110, R:   580, g: 0.097, gap:   280 },
-      { a: -115, R:   540, g: 0.096, gap:  1760 },
-      { a:  -50, R:  3000, g: 0.095, gap:  2400 },
-      { a:  169, R:   680, g: 0.093, gap:     0 },
-      { a:   62, R:  1730, g: 0.092, gap:   200 },
-      { a:  -60, R:   940, g: 0.091, gap:     0 },
-      { a:   38, R:  5240, g: 0.089, gap:     0 },
-      { a: -152, R:  1010, g: 0.088, gap:     0 },
-      { a:  -40, R:  1940, g: 0.087, gap:   680 },
-      { a:  197, R:  1170, g: 0.085, gap:     0 },
-      { a: -168, R:  1180, g: 0.084, gap:     0 },
-      { a:   80, R:   860, g: 0.083, gap:   560 },
-      { a: -159, R:   840, g: 0.081, gap:     0 },
-      { a:  -89, R:  1980, g: 0.080, gap:   120 },
-    ],
-  },
-
-
 ];
 
 const TRANS = 0.3;   // カーブの入口・出口の長さ（カーブ長に対する割合の目安）
@@ -1246,7 +1273,7 @@ if (typeof document !== 'undefined') (function () {
     if (mode === 'title' && !e.repeat) {
       if (k === 'ArrowLeft' || k === 'a' || k === 'A') selectCourse(COURSE_IDX - 1);
       if (k === 'ArrowRight' || k === 'd' || k === 'D') selectCourse(COURSE_IDX + 1);
-      if (k >= '1' && k <= String(COURSES.length)) selectCourse(+k - 1);
+      if (/^[1-9]$/.test(k) && +k <= COURSES.length) selectCourse(+k - 1);
     }
     if ((k === 't' || k === 'T') && mode === 'play' && (S.phase === 'finish' || S.phase === 'dnf' || S.phase === 'crash')) goTitle();
     if ((k === 'c' || k === 'C') && mode === 'title' && !e.repeat) { openList(); return; }
@@ -1482,11 +1509,13 @@ if (typeof document !== 'undefined') (function () {
     const n = COURSES.length, y = 349;
     ctx.textAlign = 'left'; ctx.fillStyle = '#9fc3e0'; ctx.font = 'bold 12px system-ui,"Hiragino Sans",sans-serif';
     ctx.fillText(L('全' + n + 'コース中 ', 'Course ') + (COURSE_IDX + 1) + L(' 番目', ' of ' + n), 48, y + 4);
-    const sp = Math.min(11, 150 / n), x0 = W / 2 + 22 - (n - 1) * sp / 2;
+    // 五輪コースと、そのほかのコースの間はすき間をあける
+    const sp = Math.min(10, 140 / n), split = COURSES.findIndex(d => !d.games), extra = split > 0 ? sp : 0;
+    const x0 = W / 2 + 26 - ((n - 1) * sp + extra) / 2;
     for (let i = 0; i < n; i++) {
       const sel = i === COURSE_IDX;
       ctx.fillStyle = sel ? '#ffd166' : DONE[i] ? 'rgba(126,224,129,0.85)' : 'rgba(255,255,255,0.35)';
-      ctx.beginPath(); ctx.arc(x0 + i * sp, y, sel ? 4 : 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x0 + i * sp + (split > 0 && i >= split ? extra : 0), y, sel ? 4 : 2.8, 0, Math.PI * 2); ctx.fill();
     }
   }
   // 一覧画面：全コースをカードで並べる（タップで選択、もう一度タップで決定）
@@ -1494,12 +1523,26 @@ if (typeof document !== 'undefined') (function () {
   let DONE = [];
   const refreshDone = () => { DONE = COURSES.map(d => loadBestOf(d)); };
   function openList() { mode = 'list'; keys.left = keys.right = false; refreshDone(); }
-  function listCells() {
-    const n = COURSES.length, rows = Math.ceil(n / LIST_COLS), top = 186, bottom = 604, gap = 8, cw = 128;
-    const ch = Math.min(100, (bottom - top) / rows - gap);
+  // 五輪のコース（開催年の順）と、そのほかのコースに分けて並べる
+  function listLayout() {
+    const oly = [], other = [];
+    COURSES.forEach((d, i) => (d.games ? oly : other).push(i));
+    oly.sort((a, b) => COURSES[a].games[0] - COURSES[b].games[0]);
+    const groups = [[L('オリンピックのコース（開催年の順）', 'Olympic tracks (by year)'), oly], [L('そのほかのコース', 'Other tracks'), other]].filter(g => g[1].length);
+    const rows = groups.reduce((a, g) => a + Math.ceil(g[1].length / LIST_COLS), 0);
+    const HDR = 22, top = 180, bottom = 606, gap = 7, cw = 128;
+    const ch = Math.min(100, (bottom - top - HDR * groups.length) / rows - gap);
     const x0 = (W - (LIST_COLS * cw + (LIST_COLS - 1) * gap)) / 2;
-    return COURSES.map((d, i) => ({ i, x: x0 + (i % LIST_COLS) * (cw + gap), y: top + Math.floor(i / LIST_COLS) * (ch + gap), w: cw, h: ch }));
+    const cells = [], heads = [];
+    let y = top;
+    for (const [name, idx] of groups) {
+      heads.push({ name, x: x0, y: y + 15 }); y += HDR;
+      idx.forEach((i, k) => cells.push({ i, x: x0 + (k % LIST_COLS) * (cw + gap), y: y + Math.floor(k / LIST_COLS) * (ch + gap), w: cw, h: ch }));
+      y += Math.ceil(idx.length / LIST_COLS) * (ch + gap);
+    }
+    return { cells, heads };
   }
+  const listCells = () => listLayout().cells;
   function listTap(p) {
     for (const c of listCells()) {
       if (p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h) {
@@ -1515,9 +1558,13 @@ if (typeof document !== 'undefined') (function () {
     panel(30, 110, W - 60, 562);
     const done = DONE.filter(Boolean).length;
     centerText(L('全 ' + COURSES.length + ' コース', 'All ' + COURSES.length + ' courses'), 150, 24, '#ffffff', '900');
-    centerText(L('完走 ' + done + ' / ' + COURSES.length + '　・　タップで選択、もう一度タップで決定', 'Finished ' + done + ' / ' + COURSES.length + '  ·  tap to pick, tap again to confirm'), 174, 11.5, '#9fc3e0', '700');
+    centerText(L('完走 ' + done + ' / ' + COURSES.length + '　・　タップで選択、もう一度タップで決定', 'Finished ' + done + ' / ' + COURSES.length + '  ·  tap to pick, tap again to confirm'), 172, 11.5, '#9fc3e0', '700');
     const F = (w, sz) => w + ' ' + sz + 'px system-ui,"Hiragino Sans",sans-serif';
-    for (const c of listCells()) {
+    const lay = listLayout();
+    for (const h of lay.heads) {
+      ctx.textAlign = 'left'; ctx.fillStyle = '#ffd166'; ctx.font = F('900', 13); ctx.fillText(h.name, h.x + 2, h.y);
+    }
+    for (const c of lay.cells) {
       const sel = c.i === COURSE_IDX, def = COURSES[c.i], th = thumbOf(c.i), pbv = DONE[c.i];
       ctx.fillStyle = sel ? 'rgba(79,195,247,0.28)' : 'rgba(255,255,255,0.07)';
       roundRect(c.x, c.y, c.w, c.h, 10); ctx.fill();
@@ -1532,7 +1579,8 @@ if (typeof document !== 'undefined') (function () {
       // 文字
       const tx = c.x + 50, y0 = c.y + c.h / 2 - 20;
       ctx.textAlign = 'left';
-      ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 11); ctx.fillText((c.i + 1) + '  ' + flag(def.cc), tx, y0);
+      ctx.fillStyle = def.games ? '#ffd166' : '#9fc3e0'; ctx.font = F('bold', 11);
+      ctx.fillText((def.games ? def.games.join('・') + L('年', '') : def.cc ? '' : L('オリジナル', 'Original')) + '  ' + flag(def.cc), tx, y0);
       ctx.fillStyle = sel ? '#ffd166' : '#ffffff'; ctx.font = F('900', def.name.length > 9 ? 10 : 12); ctx.fillText(def.name, tx, y0 + 15);
       ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 10.5); ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), tx, y0 + 30);
       ctx.fillStyle = pbv ? '#7ee081' : 'rgba(255,255,255,0.45)'; ctx.font = F('800', 11);
