@@ -1257,7 +1257,8 @@ if (typeof document !== 'undefined') (function () {
     if (mode === 'list') {
       const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -LIST_COLS, ArrowDown: LIST_COLS }[k];
       if (mv) { e.preventDefault(); const j = COURSE_IDX + mv; if (j >= 0 && j < COURSES.length) selectCourse(j); }
-      if (k === 'Enter' || k === ' ' || k === 'Escape' || k === 'Backspace' || k === 't' || k === 'T' || k === 'c' || k === 'C') { e.preventDefault(); mode = 'title'; }
+      if (k === 'Enter' || k === ' ' || k === 'c' || k === 'C') { e.preventDefault(); mode = 'title'; }
+      if (k === 'Escape' || k === 'Backspace' || k === 't' || k === 'T') { e.preventDefault(); listCancel(); }
       return;
     }
     if (mode === 'ranking') {
@@ -1324,7 +1325,8 @@ if (typeof document !== 'undefined') (function () {
       list.push({ id: 'mute', x: W - 92, y: 122, w: 50, h: 36, text: sfx.muted ? '🔇' : '🔊' });
       list.push({ id: 'list', x: W - 136, y: 335, w: 94, h: 28, text: L('☰ 一覧', '☰ ALL') });
     } else if (mode === 'list') {
-      list.push({ id: 'listBack', x: W / 2 - 110, y: 614, w: 220, h: 46, text: L('決定', 'OK'), main: true });
+      list.push({ id: 'listCancel', x: W / 2 - 165, y: 614, w: 155, h: 46, text: L('◀ 戻る', '◀ BACK') });
+      list.push({ id: 'listBack', x: W / 2 + 10, y: 614, w: 155, h: 46, text: L('決定', 'OK'), main: true });
     } else if (mode === 'play' && S.phase === 'crash') {
       // 転倒中でも、ゴールを待たずにやり直せる
       list.push({ id: 'retry', x: W / 2 - 165, y: 372, w: 155, h: 46, text: L('↻ リトライ', '↻ RETRY'), main: true });
@@ -1372,6 +1374,7 @@ if (typeof document !== 'undefined') (function () {
     else if (b.id === 'back') goTitle();
     else if (b.id === 'list') openList();
     else if (b.id === 'listBack') mode = 'title';
+    else if (b.id === 'listCancel') listCancel();
     else if (b.id === 'rkPrev' || b.id === 'rkNext') { selectCourse(COURSE_IDX + (b.id === 'rkPrev' ? -1 : 1)); loadRanking(); }
     else if (b.id.startsWith('per_')) { rk.per = b.id.slice(4); loadRanking(); }
     else if (b.id === 'tabAll' || b.id === 'tabGroup') { rk.tab = b.id === 'tabAll' ? 'all' : 'group'; loadRanking(); }
@@ -1522,7 +1525,9 @@ if (typeof document !== 'undefined') (function () {
   const LIST_COLS = 3;
   let DONE = [];
   const refreshDone = () => { DONE = COURSES.map(d => loadBestOf(d)); };
-  function openList() { mode = 'list'; keys.left = keys.right = false; refreshDone(); }
+  let listFrom = 0;   // 一覧を開いたときのコース（「戻る」で元に戻す）
+  function openList() { mode = 'list'; keys.left = keys.right = false; listFrom = COURSE_IDX; refreshDone(); }
+  function listCancel() { if (COURSE_IDX !== listFrom) selectCourse(listFrom); mode = 'title'; }
   // 五輪のコース（開催年の順）と、そのほかのコースに分けて並べる
   function listLayout() {
     const oly = [], other = [];
@@ -1570,21 +1575,25 @@ if (typeof document !== 'undefined') (function () {
       roundRect(c.x, c.y, c.w, c.h, 10); ctx.fill();
       ctx.lineWidth = sel ? 2.5 : 1; ctx.strokeStyle = sel ? '#4fc3f7' : 'rgba(255,255,255,0.18)'; ctx.stroke();
       // 形（左側に小さく）
-      const bw = 40, bh = c.h - 14, sc = Math.min(bw / CARD_W, bh / 112);
+      const bw = 34, bh = c.h - 14, sc = Math.min(bw / CARD_W, bh / 112);
       ctx.save(); ctx.translate(c.x + 6 + (bw - CARD_W * sc) / 2, c.y + 7 + (bh - 112 * sc) / 2); ctx.scale(sc, sc);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); th.pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
       ctx.strokeStyle = sel ? '#e9f6ff' : 'rgba(220,235,248,0.7)'; ctx.lineWidth = 1.5 / sc; ctx.stroke();
       ctx.restore();
       // 文字
-      const tx = c.x + 50, y0 = c.y + c.h / 2 - 20;
+      // 文字はカードの右端（6px手前）までに収める。入らなければ文字を小さくする
+      const tx = c.x + 44, maxW = c.x + c.w - 6 - tx, y0 = c.y + c.h / 2 - 20;
+      const fit = (t, y, w, size, col) => {
+        ctx.fillStyle = col; let sz = size;
+        do { ctx.font = F(w, sz); sz -= 0.5; } while (sz > 7.5 && ctx.measureText(t).width > maxW);
+        ctx.fillText(t, tx, y, maxW);
+      };
       ctx.textAlign = 'left';
-      ctx.fillStyle = def.games ? '#ffd166' : '#9fc3e0'; ctx.font = F('bold', 11);
-      ctx.fillText((def.games ? def.games.join('・') + L('年', '') : def.cc ? '' : L('オリジナル', 'Original')) + '  ' + flag(def.cc), tx, y0);
-      ctx.fillStyle = sel ? '#ffd166' : '#ffffff'; ctx.font = F('900', def.name.length > 9 ? 10 : 12); ctx.fillText(def.name, tx, y0 + 15);
-      ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 10.5); ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), tx, y0 + 30);
-      ctx.fillStyle = pbv ? '#7ee081' : 'rgba(255,255,255,0.45)'; ctx.font = F('800', 11);
-      ctx.fillText(pbv ? '✓ ' + fmt(pbv.t) : L('未完走', 'not yet'), tx, y0 + 45);
+      fit((def.games ? def.games.join('・') + L('年', '') : def.cc ? '' : L('オリジナル', 'Original')) + ' ' + flag(def.cc), y0, 'bold', 11, def.games ? '#ffd166' : '#9fc3e0');
+      fit(def.name, y0 + 15, '900', 12, sel ? '#ffd166' : '#ffffff');
+      fit(th.m + 'm・' + th.curves + L('カーブ', ' crv'), y0 + 30, 'bold', 10.5, '#9fc3e0');
+      fit(pbv ? '✓ ' + fmt(pbv.t) : L('未完走', 'not yet'), y0 + 45, '800', 11, pbv ? '#7ee081' : 'rgba(255,255,255,0.45)');
     }
     ctx.textAlign = 'left';
   }
