@@ -752,6 +752,32 @@ const COURSES = [
     ],
   },
   {
+    // パラモノヴォ（ロシア・モスクワ州）2008年完成。土地の高低差が78mしかないので、最初の約300mは高さ最大27mの鉄の柱の上
+    //  19カーブ・高低差 105m・最大 15%（Wikipedia）
+    //  形 … OpenStreetMap のコースの線（実寸）から角度と長さを計算。地図で見分けられたのは15カーブ（小さな4つは読み取れない）
+    //       ゴールは最後のカーブの約32m先（スタートから約1,420m。推定）
+    id: 'paramonovo', name: 'PARAMONOVO', sub: 'パラモノヴォ', subEn: 'Paramonovo', cc: 'RU', country: ['ロシア', 'Russia'],
+    feat: ['スタートは高い鉄の柱の上。中盤にぐるっと1周するループ', 'Starts high up on steel stilts, with a full-circle loop mid-run'], best: 'bobsled_pb_paramonovo_v1', rec: [4.96, 20.91, 33.33, 44.64, 54.68, 64.83],
+    startLen: 1560, startG: 0.10, finLen: 1280, finG: 0.03, len: 1420, gk: 0.858,
+    layout: [
+      { a:  -76, R:  1040, g: 0.100, gap:   560 },
+      { a:   62, R:  1190, g: 0.099, gap:   160 },
+      { a:  -62, R:  1510, g: 0.097, gap:   240 },
+      { a:   91, R:  1800, g: 0.096, gap:   520 },
+      { a:  -62, R:  1280, g: 0.094, gap:    40 },
+      { a:   43, R:  2790, g: 0.093, gap:   160 },
+      { a:  -51, R:  1900, g: 0.091, gap:   480 },
+      { a:  -19, R:  3710, g: 0.090, gap:   600 },
+      { a:   63, R:  1620, g: 0.089, gap:  4040 },
+      { a: -343, R:  1180, g: 0.087, gap:   720 },
+      { a:  -53, R:  1960, g: 0.086, gap:   840 },
+      { a:  -54, R:  1760, g: 0.084, gap:   520 },
+      { a:   40, R:  2290, g: 0.083, gap:   360 },
+      { a: -212, R:  1080, g: 0.081, gap:   240 },
+      { a:   26, R:  3390, g: 0.080, gap:     0 },
+    ],
+  },
+  {
     id: 'ice', name: 'ICE RUN', sub: '架空コース', subEn: 'Original track', cc: '', country: ['オリジナル', 'Original'],
     feat: ['300°回り続ける大カーブと左右の切り返し。直線が短く忙しい', 'A 300° near-loop, quick S-bends and short straights'], best: 'bobsled_pb_ice_v4', rec: [4.92, 20.47, 32.03, 42.55, 52.50, 62.45],
     startLen: 1200, startG: 0.10, finLen: 1600, finG: 0.06, len: 1609, gk: 1.10,
