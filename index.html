@@ -386,6 +386,34 @@ const COURSES = [
       { a:  -18, R:  6150, g: 0.15, gap:  2400, bank: 0, name: 'シープ3' },
       { a:  -93, R:  1240, g: 0.06, gap:     0, name: 'シープ4' },
     ],
+  },  {
+    // 平昌（アルペンシア）オリンピック・スライディングセンター（韓国／2018年大会コース）
+    //  ボブ競技距離 1,376m・16カーブ・高低差 116.32m・平均 9.48%・最高約130km/h（全長 2,018m）
+    //  形 … Wikimedia の形の図（Track_Profile_(KOR)_Olympic_Sliding_Centre.svg）の線から角度と長さを計算。
+    //       C16 の約30m先をゴールとして、そこまでを 1,376m に縮尺（残りは減速区間）。FIL の計測機器配置図と同じ形
+    //  C2 ソジュ … バンクが浅い左（bank を弱めて再現）。C9 … 荷重の割に長い左。C10 … C9 のあとの直線にある小さな切り返し（推定）
+    //  C14 オリンピックカーブ … 観客席前の大ヘアピン
+    id: 'pyeongchang', name: 'PYEONGCHANG', sub: '平昌（2018年大会コース）', subEn: 'Pyeongchang (2018 Games track)', cc: 'KR', country: ['韓国', 'South Korea'],
+    feat: ['短く速いコース。中盤のカーブ9から12で大きく差がつく', 'A short, fast track where curves 9 to 12 decide the race'], best: 'bobsled_pb_pyeongchang_v1', rec: [4.96, 19.70, 30.74, 40.99, 51.07, 61.03],
+    startLen: 2160, startG: 0.11, finLen: 1200, finG: 0.03, len: 1376, gk: 0.92,
+    layout: [
+      { a:   54, R:   960, g: 0.11, gap:   400 },
+      { a: -127, R:   620, g: 0.11, gap:   360, bank: 0.45, name: 'ソジュ' },
+      { a:   49, R:  1280, g: 0.11, gap:   400 },
+      { a:  147, R:   840, g: 0.105, gap:  1840 },
+      { a: -177, R:   720, g: 0.1, gap:  1360 },
+      { a:   10, R:  2550, g: 0.1, gap:   720 },
+      { a:  -88, R:  1120, g: 0.095, gap:  1840 },
+      { a:  175, R:   830, g: 0.095, gap:   720 },
+      { a:  -36, R:  1970, g: 0.09, gap:  1200 },
+      { a:   15, R:  1850, g: 0.04, gap:  1720, gg: 0.12 },
+      { a:  -65, R:   900, g: 0.095, gap:    80 },
+      { a: -136, R:  1060, g: 0.095, gap:   840 },
+      { a:   46, R:  1660, g: 0.09, gap:  1800 },
+      { a:  167, R:   940, g: 0.085, gap:  5280, name: 'オリンピックカーブ' },
+      { a:   72, R:  1320, g: 0.08, gap:   160 },
+      { a:   62, R:  1140, g: 0.07, gap:     0 },
+    ],
   },
 
 ];
@@ -698,7 +726,7 @@ if (typeof document !== 'undefined') (function () {
     'ナッシュ・ディクソン': 'Nash-Dixon', 'ホースシュー': 'Horse-Shoe', 'テレフォン': 'Telephone', 'シャムロック': 'Shamrock', 'デビルズ・ダイク': 'Devils Dyke', 'ネームレス': 'Nameless',
     'ツリー': 'Tree', 'ブリッジ': 'Bridge', 'リープ': 'Leap', 'ギュンター・ザックス': 'Gunter Sachs', 'マルティノー': 'Martineau', 'ポルターゴ': 'Portago',
     'スリングショット': 'Slingshot', 'フォールアウェイ': 'Fallaway', 'ウェッジ': 'Wedge', 'ルーダーズ・ループ': 'Lueders Loop', 'リンクス1': 'Lynx 1', 'リンクス2': 'Lynx 2', 'シヴァー': 'Shiver',
-    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4' };
+    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve' };
   const curveName = n => n ? L(n, CURVE_EN[n] || n) : '';
   // 国旗（ISO 2文字 → 絵文字）
   const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : '';
