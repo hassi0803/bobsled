@@ -370,6 +370,7 @@ const COURSES = [
     //  C1〜C6・C9 の半径は「開いたカーブ」に合わせて図より大きめ（図は簡略化で詰まっている）。C7・C8（シケインの左右・角度）、C13〜16 の起伏の勾配は推定（要・経験者チェック）
     id: 'yanqing', name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
     feat: ['ほぼ一回転する長いループと、ゴール前の上下に波打つ区間が名物', 'A near-full spiral loop and a roller-coaster run to the finish'], best: 'bobsled_pb_yanqing_v1', rec: [4.96, 21.15, 33.19, 45.98, 58.21, 70.93],
+    theme: 'dry',   // 北京の冬は雪が少ない（周りは茶色い山）
     startLen: 1920, startG: 0.12, finLen: 1200, finG: 0.03, len: 1615, gk: 0.85,
     layout: [
       { a: -132, R:   850, g: 0.12, gap:   800 },
@@ -764,7 +765,15 @@ if (typeof document !== 'undefined') (function () {
 
   // ---- 色 ----
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-  const FOG = hex('#dfe9f3');
+  // 景色のテーマ。snow＝雪景色（ふつう）、dry＝雪の少ない冬（延慶など）
+  const THEMES = {
+    snow: { fog: '#dfe9f3', ground: '#f2f6fa', base: '#eef3f8', sky: ['#3a73b5', '#86b2dd', '#cfe0ef', '#e6eef6'],
+      mtn: [['#f6f9fc', '#b3c5d8'], ['#e9eff6', '#8fa6bf'], ['#4f6d6a', '#3f5b58']], tree: [['#1f5a3d', '#2c7650'], ['#1b4d44', '#2a6b5c']], treeSnow: true, flakes: true },
+    dry: { fog: '#e6e0d3', ground: '#b8a07a', base: '#cbb893', sky: ['#4a83c2', '#93b9de', '#d9e1e4', '#ebe5d8'],
+      mtn: [['#c9bba1', '#a5937a'], ['#a8936f', '#7e6b4f'], ['#5d5f43', '#4b4d36']], tree: [['#33503a', '#416347'], ['#3a4a33', '#4b5d40']], treeSnow: false, flakes: false },
+  };
+  let TH = THEMES.snow;
+  let FOG = hex(TH.fog);
   function shade(rgb, f, fog) {
     const r = rgb[0] * f, g = rgb[1] * f, b = rgb[2] * f;
     return `rgb(${(r + (FOG[0] - r) * fog) | 0},${(g + (FOG[1] - g) * fog) | 0},${(b + (FOG[2] - b) * fog) | 0})`;
@@ -811,11 +820,16 @@ if (typeof document !== 'undefined') (function () {
       else if (k === 7) col = hex('#b2cde3');
       else if (k === 8) col = hex('#c4c9cf');
       else if (k === 9) col = hex('#a3aab2');
-      else col = hex('#f2f6fa');
+      else col = hex(TH.ground);
       STRIP_COL.push({ col, k, left: j < mid });
     }
   }
 
+  function applyTheme(def) {
+    TH = THEMES[def.theme] || THEMES.snow;
+    FOG = hex(TH.fog);
+    for (const sc of STRIP_COL) if (sc.k >= 10) sc.col = hex(TH.ground);
+  }
   // ---- 木 ----
   let trees = [];
   function buildTrees() {
@@ -877,9 +891,11 @@ if (typeof document !== 'undefined') (function () {
   function selectCourse(i) {
     i = (i + COURSES.length) % COURSES.length;
     setCourse(i);
+    applyTheme(COURSE_DEF);
     buildTrees();
     MAP = buildMap();
     pb = loadBestOf(COURSE_DEF); rec = loadRecOf(COURSE_DEF); best = pb ? pb.t : null;
+    refreshDone();
     S = newSim();
     try { localStorage.setItem('bobsled_course', COURSE_DEF.id); } catch (e) {}
   }
@@ -1211,6 +1227,12 @@ if (typeof document !== 'undefined') (function () {
   addEventListener('keydown', e => {
     if (!pf.hidden) { if (e.key === 'Escape') closeProfile(); return; }   // 名前入力中はゲーム操作しない
     const k = e.key;
+    if (mode === 'list') {
+      const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -LIST_COLS, ArrowDown: LIST_COLS }[k];
+      if (mv) { e.preventDefault(); const j = COURSE_IDX + mv; if (j >= 0 && j < COURSES.length) selectCourse(j); }
+      if (k === 'Enter' || k === ' ' || k === 'Escape' || k === 'Backspace' || k === 't' || k === 'T' || k === 'c' || k === 'C') { e.preventDefault(); mode = 'title'; }
+      return;
+    }
     if (mode === 'ranking') {
       if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); selectCourse(COURSE_IDX + (k === 'ArrowLeft' ? -1 : 1)); loadRanking(); }
       if (k === 'Escape' || k === 'Backspace' || k === 't' || k === 'T') goTitle();
@@ -1226,7 +1248,8 @@ if (typeof document !== 'undefined') (function () {
       if (k === 'ArrowRight' || k === 'd' || k === 'D') selectCourse(COURSE_IDX + 1);
       if (k >= '1' && k <= String(COURSES.length)) selectCourse(+k - 1);
     }
-    if ((k === 't' || k === 'T') && mode === 'play' && (S.phase === 'finish' || S.phase === 'dnf')) goTitle();
+    if ((k === 't' || k === 'T') && mode === 'play' && (S.phase === 'finish' || S.phase === 'dnf' || S.phase === 'crash')) goTitle();
+    if ((k === 'c' || k === 'C') && mode === 'title' && !e.repeat) { openList(); return; }
     if (k === ' ' || k === 'ArrowUp') {
       e.preventDefault();
       if (e.repeat) return;
@@ -1261,7 +1284,7 @@ if (typeof document !== 'undefined') (function () {
     if (navigator.clipboard) navigator.clipboard.writeText(all).then(() => done(L('コピーしました', 'Copied')), () => done(L('コピーできませんでした', 'Copy failed')));
     else done(L('コピーできませんでした', 'Copy failed'));
   }
-  function goTitle() { mode = 'title'; S = newSim(); }
+  function goTitle() { mode = 'title'; S = newSim(); refreshDone(); }
   function buttons() {
     const list = [];
     if (mode === 'title') {
@@ -1272,6 +1295,13 @@ if (typeof document !== 'undefined') (function () {
       list.push({ id: 'cPrev', x: 34, y: CARD_Y, w: 34, h: CARD_H, text: '◀' });
       list.push({ id: 'cNext', x: W - 68, y: CARD_Y, w: 34, h: CARD_H, text: '▶' });
       list.push({ id: 'mute', x: W - 92, y: 122, w: 50, h: 36, text: sfx.muted ? '🔇' : '🔊' });
+      list.push({ id: 'list', x: W - 136, y: 335, w: 94, h: 28, text: L('☰ 一覧', '☰ ALL') });
+    } else if (mode === 'list') {
+      list.push({ id: 'listBack', x: W / 2 - 110, y: 614, w: 220, h: 46, text: L('決定', 'OK'), main: true });
+    } else if (mode === 'play' && S.phase === 'crash') {
+      // 転倒中でも、ゴールを待たずにやり直せる
+      list.push({ id: 'retry', x: W / 2 - 165, y: 372, w: 155, h: 46, text: L('↻ リトライ', '↻ RETRY'), main: true });
+      list.push({ id: 'title', x: W / 2 + 10, y: 372, w: 155, h: 46, text: L('コース選択', 'COURSES') });
     } else if (mode === 'play' && S.phase === 'push') {
       list.push({ id: 'jump', x: 12, y: BTN_Y, w: BTN_W, h: BTN_H, text: L('↓ 乗り込み', '↓ LOAD'), sub: L('ライン直前で', 'just before the line') });
       list.push({ id: 'push', x: W - 12 - BTN_W, y: BTN_Y, w: BTN_W, h: BTN_H, text: 'PUSH', sub: L('連打！', 'tap fast!'), main: true });
@@ -1313,6 +1343,8 @@ if (typeof document !== 'undefined') (function () {
     else if (b.id === 'lang') { LANG = LANG === 'ja' ? 'en' : 'ja'; LS('bobsled_lang', LANG); }
     else if (b.id === 'profile') openProfile();
     else if (b.id === 'back') goTitle();
+    else if (b.id === 'list') openList();
+    else if (b.id === 'listBack') mode = 'title';
     else if (b.id === 'rkPrev' || b.id === 'rkNext') { selectCourse(COURSE_IDX + (b.id === 'rkPrev' ? -1 : 1)); loadRanking(); }
     else if (b.id.startsWith('per_')) { rk.per = b.id.slice(4); loadRanking(); }
     else if (b.id === 'tabAll' || b.id === 'tabGroup') { rk.tab = b.id === 'tabAll' ? 'all' : 'group'; loadRanking(); }
@@ -1328,10 +1360,11 @@ if (typeof document !== 'undefined') (function () {
   const steerAt = p => { const b = hitBtn(p); return b && b.steer ? b.steer : (p.x < W / 2 ? -1 : 1); };
   function pointerDown(id, p) {
     if (mode === 'title' && titleTap(p)) return;
+    if (mode === 'list' && listTap(p)) return;
     const b = hitBtn(p);
     if (b) { btnFlash[b.id] = performance.now(); if (!b.steer) { if (b.id !== 'push') sfx.click(); pressBtn(b); return; } }
     if (canRestart()) { startRace(); return; }
-    if (mode === 'ranking') return;
+    if (mode === 'ranking' || mode === 'list') return;
     if (mode === 'play' && S.phase === 'push') mash();          // 画面のどこを叩いても押せる
     else if (mode === 'play' && S.phase === 'ride') touchMap.set(id, steerAt(p));
   }
@@ -1439,6 +1472,71 @@ if (typeof document !== 'undefined') (function () {
       ctx.fillText(def.name, c.x + c.w / 2, c.y + 124);
       ctx.fillStyle = '#9fc3e0'; ctx.font = 'bold 11px system-ui,"Hiragino Sans",sans-serif';
       ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), c.x + c.w / 2, c.y + 141);
+    }
+    ctx.textAlign = 'left';
+  }
+
+  // ---- 全コースの見取り図 ----
+  // タイトル：カードの下に「何番目／全何コース」と点の列（完走したコースは緑）
+  function drawCourseDots() {
+    const n = COURSES.length, y = 349;
+    ctx.textAlign = 'left'; ctx.fillStyle = '#9fc3e0'; ctx.font = 'bold 12px system-ui,"Hiragino Sans",sans-serif';
+    ctx.fillText(L('全' + n + 'コース中 ', 'Course ') + (COURSE_IDX + 1) + L(' 番目', ' of ' + n), 48, y + 4);
+    const sp = Math.min(11, 150 / n), x0 = W / 2 + 22 - (n - 1) * sp / 2;
+    for (let i = 0; i < n; i++) {
+      const sel = i === COURSE_IDX;
+      ctx.fillStyle = sel ? '#ffd166' : DONE[i] ? 'rgba(126,224,129,0.85)' : 'rgba(255,255,255,0.35)';
+      ctx.beginPath(); ctx.arc(x0 + i * sp, y, sel ? 4 : 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // 一覧画面：全コースをカードで並べる（タップで選択、もう一度タップで決定）
+  const LIST_COLS = 3;
+  let DONE = [];
+  const refreshDone = () => { DONE = COURSES.map(d => loadBestOf(d)); };
+  function openList() { mode = 'list'; keys.left = keys.right = false; refreshDone(); }
+  function listCells() {
+    const n = COURSES.length, rows = Math.ceil(n / LIST_COLS), top = 186, bottom = 604, gap = 8, cw = 128;
+    const ch = Math.min(100, (bottom - top) / rows - gap);
+    const x0 = (W - (LIST_COLS * cw + (LIST_COLS - 1) * gap)) / 2;
+    return COURSES.map((d, i) => ({ i, x: x0 + (i % LIST_COLS) * (cw + gap), y: top + Math.floor(i / LIST_COLS) * (ch + gap), w: cw, h: ch }));
+  }
+  function listTap(p) {
+    for (const c of listCells()) {
+      if (p.x >= c.x && p.x <= c.x + c.w && p.y >= c.y && p.y <= c.y + c.h) {
+        sfx.click();
+        if (c.i === COURSE_IDX) mode = 'title'; else selectCourse(c.i);
+        return true;
+      }
+    }
+    return false;
+  }
+  function drawList() {
+    ctx.fillStyle = 'rgba(13,27,42,0.62)'; ctx.fillRect(0, 0, W, H);
+    panel(30, 110, W - 60, 562);
+    const done = DONE.filter(Boolean).length;
+    centerText(L('全 ' + COURSES.length + ' コース', 'All ' + COURSES.length + ' courses'), 150, 24, '#ffffff', '900');
+    centerText(L('完走 ' + done + ' / ' + COURSES.length + '　・　タップで選択、もう一度タップで決定', 'Finished ' + done + ' / ' + COURSES.length + '  ·  tap to pick, tap again to confirm'), 174, 11.5, '#9fc3e0', '700');
+    const F = (w, sz) => w + ' ' + sz + 'px system-ui,"Hiragino Sans",sans-serif';
+    for (const c of listCells()) {
+      const sel = c.i === COURSE_IDX, def = COURSES[c.i], th = thumbOf(c.i), pbv = DONE[c.i];
+      ctx.fillStyle = sel ? 'rgba(79,195,247,0.28)' : 'rgba(255,255,255,0.07)';
+      roundRect(c.x, c.y, c.w, c.h, 10); ctx.fill();
+      ctx.lineWidth = sel ? 2.5 : 1; ctx.strokeStyle = sel ? '#4fc3f7' : 'rgba(255,255,255,0.18)'; ctx.stroke();
+      // 形（左側に小さく）
+      const bw = 40, bh = c.h - 14, sc = Math.min(bw / CARD_W, bh / 112);
+      ctx.save(); ctx.translate(c.x + 6 + (bw - CARD_W * sc) / 2, c.y + 7 + (bh - 112 * sc) / 2); ctx.scale(sc, sc);
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); th.pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = sel ? '#e9f6ff' : 'rgba(220,235,248,0.7)'; ctx.lineWidth = 1.5 / sc; ctx.stroke();
+      ctx.restore();
+      // 文字
+      const tx = c.x + 50, y0 = c.y + c.h / 2 - 20;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 11); ctx.fillText((c.i + 1) + '  ' + flag(def.cc), tx, y0);
+      ctx.fillStyle = sel ? '#ffd166' : '#ffffff'; ctx.font = F('900', def.name.length > 9 ? 10 : 12); ctx.fillText(def.name, tx, y0 + 15);
+      ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 10.5); ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), tx, y0 + 30);
+      ctx.fillStyle = pbv ? '#7ee081' : 'rgba(255,255,255,0.45)'; ctx.font = F('800', 11);
+      ctx.fillText(pbv ? '✓ ' + fmt(pbv.t) : L('未完走', 'not yet'), tx, y0 + 45);
     }
     ctx.textAlign = 'left';
   }
@@ -1606,7 +1704,7 @@ if (typeof document !== 'undefined') (function () {
   const CLOUDS = [[0.3, -330, 300], [1.4, -260, 220], [2.6, -380, 340], [3.7, -300, 260], [4.9, -350, 300], [5.8, -240, 200]];
   // 空・山・遠くの雪原
   function drawBackground() {
-    ctx.fillStyle = '#eef3f8';
+    ctx.fillStyle = TH.base;
     ctx.fillRect(-40, -40, W + 80, H + 80);
     const Fh = norm([cam.F[0], 0, cam.F[2]]);
     const Rh = norm([cam.R[0], 0, cam.R[2]]);
@@ -1619,7 +1717,7 @@ if (typeof document !== 'undefined') (function () {
     ctx.translate(a[0], a[1]);
     ctx.rotate(ang);
     const sky = ctx.createLinearGradient(0, -700, 0, 0);
-    sky.addColorStop(0, '#3a73b5'); sky.addColorStop(0.55, '#86b2dd'); sky.addColorStop(0.9, '#cfe0ef'); sky.addColorStop(1, '#e6eef6');
+    sky.addColorStop(0, TH.sky[0]); sky.addColorStop(0.55, TH.sky[1]); sky.addColorStop(0.9, TH.sky[2]); sky.addColorStop(1, TH.sky[3]);
     ctx.fillStyle = sky;
     ctx.fillRect(-1400, -1600, 2800, 1600);
     const heading = Math.atan2(cam.F[0], cam.F[2]);
@@ -1641,7 +1739,7 @@ if (typeof document !== 'undefined') (function () {
       for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(x + (k - 1.5) * w * 0.32, y - (k % 2) * w * 0.07, w * 0.3, w * 0.09, 0, 0, Math.PI * 2); ctx.fill(); }
     }
     // 山（雪をかぶった遠景 → 手前の山 → 森）
-    const layers = [[1.0, ['#f6f9fc', '#b3c5d8'], 92, 1.0], [1.0, ['#e9eff6', '#8fa6bf'], 56, 2.3], [1.0, ['#4f6d6a', '#3f5b58'], 16, 9.0]];
+    const layers = [[1.0, TH.mtn[0], 92, 1.0], [1.0, TH.mtn[1], 56, 2.3], [1.0, TH.mtn[2], 16, 9.0]];
     for (const [px, cols, hgt, fr] of layers) {
       const mg = ctx.createLinearGradient(0, -hgt, 0, 0);
       mg.addColorStop(0, cols[0]); mg.addColorStop(0.45, cols[1]); mg.addColorStop(1, cols[1]);
@@ -1657,7 +1755,7 @@ if (typeof document !== 'undefined') (function () {
       ctx.closePath();
       ctx.fill();
     }
-    ctx.fillStyle = '#eef3f8';
+    ctx.fillStyle = TH.base;
     ctx.fillRect(-1400, 0, 2800, 1600);
     ctx.restore();
   }
@@ -1820,7 +1918,7 @@ if (typeof document !== 'undefined') (function () {
     if (Math.max(bx, tx) < -w || Math.min(bx, tx) > W + w) return;
     const dx = tx - bx, dy = ty - by, len = Math.hypot(dx, dy) || 1;
     const px = -dy / len, py = dx / len;
-    const cols = t.hue < 0.5 ? ['#1f5a3d', '#2c7650'] : ['#1b4d44', '#2a6b5c'];
+    const cols = TH.tree[t.hue < 0.5 ? 0 : 1];
     ctx.globalAlpha = 1 - fog * 0.85;
     for (let i = 0; i < 3; i++) {
       const f0 = 0.15 + i * 0.25, f1 = Math.min(1, f0 + 0.55);
@@ -1833,12 +1931,14 @@ if (typeof document !== 'undefined') (function () {
       ctx.lineTo(x1, y1);
       ctx.closePath(); ctx.fill();
     }
+    if (TH.treeSnow) {
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
     ctx.beginPath();
     ctx.moveTo(tx, ty);
     ctx.lineTo(bx + dx * 0.8 + px * w * 0.18, by + dy * 0.8 + py * w * 0.18);
     ctx.lineTo(bx + dx * 0.8 - px * w * 0.18, by + dy * 0.8 - py * w * 0.18);
     ctx.closePath(); ctx.fill();
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -1856,7 +1956,7 @@ if (typeof document !== 'undefined') (function () {
   function drawSpeedFX() {
     const kmh = S.v * KMH;
     ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineCap = 'round';
-    for (const f of flakes) {
+    if (TH.flakes) for (const f of flakes) {
       const x = W / 2 + FOCAL * f.x / f.z, y = CY - FOCAL * f.y / f.z;
       const x0 = W / 2 + FOCAL * f.x / (f.pz + 6), y0 = CY - FOCAL * f.y / (f.pz + 6);
       const sz = Math.min(3.2, 260 / f.z);
@@ -2252,22 +2352,24 @@ if (typeof document !== 'undefined') (function () {
       centerText('BOBSLED', 160, 40, '#ffffff', '900');
       // コース一覧（全景つき）
       drawCourseCards();
-      centerText((COURSE_DEF.cc ? flag(COURSE_DEF.cc) + ' ' : '') + L(COURSE_DEF.country[0], COURSE_DEF.country[1]) + '　' + L(COURSE_DEF.sub, COURSE_DEF.subEn), 350, 13, '#ffffff', '800');
-      centerText(L(COURSE_DEF.feat[0], COURSE_DEF.feat[1]), 370, 11.5, '#ffd166', '700');
+      drawCourseDots();
+      centerText((COURSE_DEF.cc ? flag(COURSE_DEF.cc) + ' ' : '') + L(COURSE_DEF.country[0], COURSE_DEF.country[1]) + '　' + L(COURSE_DEF.sub, COURSE_DEF.subEn), 384, 13, '#ffffff', '800');
+      centerText(L(COURSE_DEF.feat[0], COURSE_DEF.feat[1]), 402, 11.5, '#ffd166', '700');
       // 操作はこの3つだけ
       const keysHelp = [[L('SPACE 連打', 'Tap SPACE'), L('プッシュ', 'Push')], ['↓', L('乗り込み', 'Load in')], ['← →', L('操縦', 'Steer')]];
       keysHelp.forEach(([k, t], i) => {
-        const y = 404 + i * 27;
-        ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(110, y - 19, 130, 25, 7); ctx.fill();
-        ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = `900 ${k.length > 3 ? 15 : 22}px system-ui,"Hiragino Sans",sans-serif`;
+        const y = 426 + i * 22;
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(110, y - 17, 130, 20, 7); ctx.fill();
+        ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = `900 ${k.length > 3 ? 14 : 19}px system-ui,"Hiragino Sans",sans-serif`;
         ctx.fillText(k, 175, y + (k.length > 3 ? -1 : 2));
         ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = '800 16px system-ui,"Hiragino Sans",sans-serif';
         ctx.fillText(t, 262, y - 1);
       });
-      centerText(L('自己ベスト ', 'PB ') + fmt(best) + L('　　コースレコード ', '    Record ') + (rec ? fmt(rec.t) + (rec.mine ? L('（あなた）', ' (you)') : rec.name ? ' (' + (rec.cc ? flag(rec.cc) + ' ' : '') + rec.name + ')' : '') : '--'), 490, 14, '#4fc3f7');
+      centerText(L('自己ベスト ', 'PB ') + fmt(best) + L('　　コースレコード ', '    Record ') + (rec ? fmt(rec.t) + (rec.mine ? L('（あなた）', ' (you)') : rec.name ? ' (' + (rec.cc ? flag(rec.cc) + ' ' : '') + rec.name + ')' : '') : '--'), 494, 14, '#4fc3f7');
       centerText(L('SPACE でスタート', 'Press SPACE to start'), 626, 11, '#9fc3e0', '600');
     }
     if (mode === 'ranking') drawRanking();
+    if (mode === 'list') drawList();
     if (mode === 'countdown') {
       const n = Math.ceil(countdown);
       const f = countdown - Math.floor(countdown);
@@ -2358,11 +2460,11 @@ if (typeof document !== 'undefined') (function () {
     buildCamera();
     drawBackground();
     drawTrack();
-    if (mode !== 'title' && mode !== 'ranking') drawSpeedFX();
+    if (mode !== 'title' && mode !== 'ranking' && mode !== 'list') drawSpeedFX();
     drawPushSled();
     drawCockpit();
     drawVignette();
-    if (mode !== 'title' && mode !== 'ranking') drawHUD();
+    if (mode !== 'title' && mode !== 'ranking' && mode !== 'list') drawHUD();
     drawPopups();
     drawOverlay();
     drawButtons();
