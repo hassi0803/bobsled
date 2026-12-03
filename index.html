@@ -256,6 +256,40 @@ const COURSES = [
     ],
   },
   {
+    // レークプラシッド（アメリカ）Mt. Van Hoevenberg（2000年完成の今のコース。1932・1980年五輪は隣の旧コース）
+    //  ボブ距離 1,455m・20カーブ・高低差 128m（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(USA)_Lake_Placid.svg）の線から角度と長さを計算。
+    //       最後のカーブの約25m先をゴールとして、そこまでを 1,455m に縮尺。
+    //       図の曲がり18個を、名前付きカーブ（クリフサイド〜ハート）の順に当てはめ、
+    //       図に描かれていない直線上の小さなシケイン（C15・C16）を足して20カーブ（シケインの形は推定）
+    //  ゲームでは「1980年大会の会場」として五輪コースに並べる（コースそのものは2000年完成の今のもの）
+    id: 'lakeplacid', games: [1980], name: 'LAKE PLACID', sub: 'レークプラシッド（1980年大会の会場）', subEn: 'Lake Placid (1980 Games venue)', cc: 'US', country: ['アメリカ', 'USA'],
+    feat: ['名前付きの難所が続くコース。最後はハート形の大きなループ', 'Famous named sections, ending in the heart-shaped loop'], best: 'bobsled_pb_lakeplacid_v1', rec: [4.96, 20.04, 32.84, 44.26, 55.28, 65.84],
+    startLen: 1440, startG: 0.11, finLen: 1000, finG: 0.03, len: 1455, gk: 0.954,
+    layout: [
+      { a:  143, R:   700, g: 0.110, gap:  1280 },
+      { a:  -25, R:  3950, g: 0.108, gap:   240, name: 'クリフサイド' },
+      { a:  -55, R:  1220, g: 0.107, gap:  1960, name: 'クリフサイド' },
+      { a: -137, R:   580, g: 0.105, gap:   200, name: 'ホワイトフェイス' },
+      { a:   83, R:   960, g: 0.104, gap:   560, name: 'デビルズ・ハイウェイ' },
+      { a:   80, R:   770, g: 0.102, gap:   760, name: 'デビルズ・ハイウェイ' },
+      { a:  -85, R:   830, g: 0.101, gap:   640, name: 'デビルズ・ハイウェイ' },
+      { a:   24, R:  2790, g: 0.099, gap:     0, name: 'デビルズ・ハイウェイ' },
+      { a:  -39, R:  1760, g: 0.097, gap:  1200, name: 'デビルズ・ハイウェイ' },
+      { a:  169, R:   870, g: 0.096, gap:  1360, name: 'シェイディ2' },
+      { a:  -30, R:  2760, g: 0.094, gap:   840, name: 'ラビリンス' },
+      { a:   24, R:  3160, g: 0.093, gap:   280, name: 'ラビリンス' },
+      { a:  -41, R:  1930, g: 0.091, gap:   680, name: 'ラビリンス' },
+      { a:   69, R:  1250, g: 0.089, gap:  1200, name: 'ベナムズ・ベンド' },
+      { a:   12, R:  2200, g: 0.088, gap:   800, bank: 0.3, name: 'シケイン' },
+      { a:  -12, R:  2200, g: 0.086, gap:  1200, bank: 0.3, name: 'シケイン' },
+      { a: -166, R:   990, g: 0.085, gap:   640, name: 'ハート' },
+      { a:   32, R:  2640, g: 0.083, gap:   320, name: 'ハート' },
+      { a: -155, R:  1000, g: 0.082, gap:  1240, name: 'ハート' },
+      { a:   56, R:  1510, g: 0.080, gap:     0 },
+    ],
+  },
+  {
     // サラエボ（ボスニア・ヘルツェゴビナ／1984年大会コース）トレベビッチ山。今は使われず、コンクリートのコースが残っている
     //  ボブ距離 1,300m・13カーブ・高低差 125.9m（Wikipedia／1984年公式報告書）
     //  形 … OpenStreetMap のコースの線（実寸）から角度と長さを計算。スタートから 1,300m をゴールとした（最後のカーブの約50m先）
@@ -639,36 +673,82 @@ const COURSES = [
     ],
   },
   {
-    // レークプラシッド（アメリカ）Mt. Van Hoevenberg（2000年完成の今のコース。1932・1980年五輪は隣の旧コース）
-    //  ボブ距離 1,455m・20カーブ・高低差 128m（Wikipedia）
-    //  形 … Wikimedia の形の図（Track_Profile_(USA)_Lake_Placid.svg）の線から角度と長さを計算。
-    //       最後のカーブの約25m先をゴールとして、そこまでを 1,455m に縮尺。
-    //       図の曲がり18個を、名前付きカーブ（クリフサイド〜ハート）の順に当てはめ、
-    //       図に描かれていない直線上の小さなシケイン（C15・C16）を足して20カーブ（シケインの形は推定）
-    id: 'lakeplacid', name: 'LAKE PLACID', sub: 'レークプラシッド', subEn: 'Lake Placid', cc: 'US', country: ['アメリカ', 'USA'],
-    feat: ['名前付きの難所が続くコース。最後はハート形の大きなループ', 'Famous named sections, ending in the heart-shaped loop'], best: 'bobsled_pb_lakeplacid_v1', rec: [4.96, 20.04, 32.84, 44.26, 55.28, 65.84],
-    startLen: 1440, startG: 0.11, finLen: 1000, finG: 0.03, len: 1455, gk: 0.954,
+    // オーバーホフ（ドイツ）ワールドカップの常連コース
+    //  ボブ距離 1,069.7m・14カーブ・平均 9.2%（公式案内）。高低差はこの2つから計算した約98m（推定）
+    //  形 … Wikimedia の形の図（Track_Profile_(GER)_Oberhof.svg、1,065m）の線から角度と長さを計算。
+    //       最後のカーブ（ツィールクルヴェ）の約33m先をゴールとして、そこまでを 1,065m に縮尺。
+    //       図で13個に見える曲がりのうち、長い右カーブ（C3・C4）を2つに分けて公式の14カーブに合わせた
+    id: 'oberhof', name: 'OBERHOF', sub: 'オーバーホフ', subEn: 'Oberhof', cc: 'DE', country: ['ドイツ', 'Germany'],
+    feat: ['左右の急なヘアピンが次々に来る。最後はぐるっと回るツィールクルヴェ', 'Tight hairpins one after another, ending in the Zielkurve loop'], best: 'bobsled_pb_oberhof_v1', rec: [4.96, 16.55, 25.08, 33.48, 41.10, 48.34],
+    startLen: 200, startG: 0.10, finLen: 1320, finG: 0.03, len: 1065, gk: 1.097,
     layout: [
-      { a:  143, R:   700, g: 0.110, gap:  1280 },
-      { a:  -25, R:  3950, g: 0.108, gap:   240, name: 'クリフサイド' },
-      { a:  -55, R:  1220, g: 0.107, gap:  1960, name: 'クリフサイド' },
-      { a: -137, R:   580, g: 0.105, gap:   200, name: 'ホワイトフェイス' },
-      { a:   83, R:   960, g: 0.104, gap:   560, name: 'デビルズ・ハイウェイ' },
-      { a:   80, R:   770, g: 0.102, gap:   760, name: 'デビルズ・ハイウェイ' },
-      { a:  -85, R:   830, g: 0.101, gap:   640, name: 'デビルズ・ハイウェイ' },
-      { a:   24, R:  2790, g: 0.099, gap:     0, name: 'デビルズ・ハイウェイ' },
-      { a:  -39, R:  1760, g: 0.097, gap:  1200, name: 'デビルズ・ハイウェイ' },
-      { a:  169, R:   870, g: 0.096, gap:  1360, name: 'シェイディ2' },
-      { a:  -30, R:  2760, g: 0.094, gap:   840, name: 'ラビリンス' },
-      { a:   24, R:  3160, g: 0.093, gap:   280, name: 'ラビリンス' },
-      { a:  -41, R:  1930, g: 0.091, gap:   680, name: 'ラビリンス' },
-      { a:   69, R:  1250, g: 0.089, gap:  1200, name: 'ベナムズ・ベンド' },
-      { a:   12, R:  2200, g: 0.088, gap:   800, bank: 0.3, name: 'シケイン' },
-      { a:  -12, R:  2200, g: 0.086, gap:  1200, bank: 0.3, name: 'シケイン' },
-      { a: -166, R:   990, g: 0.085, gap:   640, name: 'ハート' },
-      { a:   32, R:  2640, g: 0.083, gap:   320, name: 'ハート' },
-      { a: -155, R:  1000, g: 0.082, gap:  1240, name: 'ハート' },
-      { a:   56, R:  1510, g: 0.080, gap:     0 },
+      { a:   67, R:   790, g: 0.100, gap:   200 },
+      { a: -129, R:   630, g: 0.098, gap:   120 },
+      { a:   80, R:  1100, g: 0.097, gap:     0 },
+      { a:   85, R:  1060, g: 0.095, gap:   240 },
+      { a: -147, R:   620, g: 0.094, gap:   240 },
+      { a:  176, R:   750, g: 0.092, gap:   320 },
+      { a:  -61, R:  1680, g: 0.091, gap:   320 },
+      { a: -134, R:   740, g: 0.089, gap:   320, name: 'Sコンビネーション' },
+      { a:   49, R:  1510, g: 0.088, gap:   160, name: 'Sコンビネーション' },
+      { a:  -41, R:  1330, g: 0.086, gap:   240, name: 'Sコンビネーション' },
+      { a:  172, R:   870, g: 0.085, gap:   880, name: 'Sコンビネーション' },
+      { a: -172, R:   830, g: 0.083, gap:   520 },
+      { a:  139, R:   880, g: 0.082, gap:  3560 },
+      { a: -258, R:   850, g: 0.080, gap:     0, name: 'ツィールクルヴェ' },
+    ],
+  },
+  {
+    // シグルダ（ラトビア）ラトビアのボブスレーの本拠地
+    //  ボブ距離 1,200m・16カーブ（Wikipedia）・高低差 111.5m（男子スタートから。シグルダの観光案内）
+    //  形 … Wikimedia の形の図（Track_Profile_(LAT)_Sigulda.svg）の線から角度と長さを計算。
+    //       最後のカーブの約28m先をゴールとして、そこまでを 1,200m に縮尺
+    id: 'sigulda', name: 'SIGULDA', sub: 'シグルダ', subEn: 'Sigulda', cc: 'LV', country: ['ラトビア', 'Latvia'],
+    feat: ['スタート直後にいきなり大きなループ。細かいカーブが休みなく続く', 'A big loop right after the start, then non-stop small curves'], best: 'bobsled_pb_sigulda_v1', rec: [4.96, 17.64, 27.80, 37.78, 47.80, 56.87],
+    startLen: 1120, startG: 0.10, finLen: 1120, finG: 0.03, len: 1200, gk: 1.098,
+    layout: [
+      { a:  195, R:   480, g: 0.100, gap:  1640 },
+      { a: -133, R:   580, g: 0.099, gap:    40 },
+      { a:   40, R:  1230, g: 0.097, gap:   120 },
+      { a:  -31, R:  1760, g: 0.096, gap:    80 },
+      { a:   25, R:  2050, g: 0.095, gap:   120 },
+      { a: -119, R:   550, g: 0.093, gap:  1040 },
+      { a:   29, R:  1400, g: 0.092, gap:    80 },
+      { a:  -29, R:  1950, g: 0.091, gap:   200 },
+      { a:   32, R:  1320, g: 0.089, gap:  1320 },
+      { a:   77, R:   640, g: 0.088, gap:   520 },
+      { a: -163, R:   540, g: 0.087, gap:  1680 },
+      { a:  -87, R:   770, g: 0.085, gap:   400 },
+      { a:  152, R:   650, g: 0.084, gap:  1000 },
+      { a:  -88, R:   620, g: 0.083, gap:  5200 },
+      { a:  133, R:   810, g: 0.081, gap:  4200 },
+      { a: -255, R:   680, g: 0.080, gap:     0 },
+    ],
+  },
+  {
+    // ヴィンターベルク（ドイツ）ワールドカップの常連コース
+    //  ボブ距離 1,330m・14カーブ・高低差 110m・最大 15%（Wikipedia）
+    //  形 … Wikimedia の形の図（Track_Profile_(GER)_Winterberg.svg）の線から角度と長さを計算。
+    //       最後のカーブの約31m先をゴールとして、そこまでを 1,330m に縮尺。カーブ名は Wikipedia の番号どおり
+    //       図に描かれていないラビリンス（C11〜13）の3つめ（C13）は推定で足した
+    id: 'winterberg', name: 'WINTERBERG', sub: 'ヴィンターベルク', subEn: 'Winterberg', cc: 'DE', country: ['ドイツ', 'Germany'],
+    feat: ['スタート直後のオメガと、ぐるっと回るヴェルティンス・クライゼル', 'The Omega right after the start and the Veltins Kreisel'], best: 'bobsled_pb_winterberg_v1', rec: [4.96, 18.93, 29.22, 38.73, 47.86, 57.23],
+    startLen: 4080, startG: 0.10, finLen: 1240, finG: 0.03, len: 1330, gk: 0.997,
+    layout: [
+      { a:  -34, R:  2230, g: 0.100, gap:   480, name: 'オメガ' },
+      { a:  210, R:   870, g: 0.098, gap:   400, name: 'オメガ' },
+      { a:  -30, R:  2170, g: 0.095, gap:  2400, name: 'オメガ' },
+      { a:   11, R:  3210, g: 0.093, gap:   440 },
+      { a: -165, R:   850, g: 0.091, gap:   400 },
+      { a:    9, R:  3720, g: 0.088, gap:  1680 },
+      { a: -247, R:   830, g: 0.086, gap:   560, name: 'ヴェルティンス・クライゼル' },
+      { a:   49, R:  1910, g: 0.084, gap:   600 },
+      { a: -169, R:  1240, g: 0.082, gap:   880 },
+      { a:  131, R:  1240, g: 0.079, gap:   200 },
+      { a:  -26, R:  2440, g: 0.077, gap:   440, name: 'ラビリンス' },
+      { a:   18, R:  4700, g: 0.075, gap:   320, name: 'ラビリンス' },
+      { a:  -12, R:  2200, g: 0.072, gap:   240, name: 'ラビリンス' },
+      { a: -200, R:  1310, g: 0.070, gap:     0 },
     ],
   },
   {
@@ -1004,7 +1084,7 @@ if (typeof document !== 'undefined') (function () {
     'ナッシュ・ディクソン': 'Nash-Dixon', 'ホースシュー': 'Horse-Shoe', 'テレフォン': 'Telephone', 'シャムロック': 'Shamrock', 'デビルズ・ダイク': 'Devils Dyke', 'ネームレス': 'Nameless',
     'ツリー': 'Tree', 'ブリッジ': 'Bridge', 'リープ': 'Leap', 'ギュンター・ザックス': 'Gunter Sachs', 'マルティノー': 'Martineau', 'ポルターゴ': 'Portago',
     'スリングショット': 'Slingshot', 'フォールアウェイ': 'Fallaway', 'ウェッジ': 'Wedge', 'ルーダーズ・ループ': 'Lueders Loop', 'リンクス1': 'Lynx 1', 'リンクス2': 'Lynx 2', 'シヴァー': 'Shiver',
-    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve', 'クリフサイド': 'Cliffside', 'ホワイトフェイス': 'Whiteface', 'デビルズ・ハイウェイ': "Devil's Highway", 'シェイディ2': 'Shady II', 'ラビリンス': 'Labyrinth', 'ベナムズ・ベンド': "Benham's Bend", 'シケイン': 'Chicane', 'ハート': 'The Heart', 'ダブルS': 'Double S', 'オメガ': 'Omega', 'フィニッシュコーナー': 'Finish Corner', 'サニーコーナー': 'Sunny Corner', 'スノーウィーコーナー': 'Snowy Corner', 'アルバーツ・アレー': "Albert's Alley", 'ワサッチ': 'Wasatch', 'フィニッシュカーブ': 'Finish Curve', 'シャンプラ': 'Champlas', 'ガンチョ': 'Gancio', 'イル・ムーロ': 'Il Muro', 'ジェメッリ': 'Gemelli', 'トロ': 'Toro', 'チェザーナ': 'Cesana', 'ニーノ・ビッビア': 'Nino Bibbia', 'ムゼオ': 'Museo', 'シャベルトン': 'Chaberton', 'ラヴァトリーチェ': 'Lavatrice', 'コンプレッショーネ': 'Compressione', 'パウル・ヒルドガルトナー': 'Paul Hildgartner', 'パリオル': 'Pariol', 'エウジェニオ・モンティ': 'Eugenio Monti', 'ヴァッツマン': 'Watzmann', 'グリュンシュタイン': 'Grünstein', 'ブリュッケン': 'Brücke', 'トイフェルスミューレ': 'Teufelsmühle', 'シュランゲングルーベ': 'Schlangengrube', 'イェナー': 'Jenner', 'トゥルボドローム': 'Turbodrom', 'ケールシュタイン': 'Kehlstein', 'ヨーゼフ・フェント': 'Josef Fendt', 'エコーヴァント': 'Echowand' };
+    'ゴールドラッシュ1': 'Gold Rush 1', 'ゴールドラッシュ2': 'Gold Rush 2', 'ゴールドラッシュ3': 'Gold Rush 3', 'ゴールドラッシュ4': 'Gold Rush 4', 'サンダーバード': 'Thunderbird', 'ツィールクルヴェ': 'Zielkurve', 'スパイラル': 'Spiral', 'シープ1': 'Sheep 1', 'シープ2': 'Sheep 2', 'シープ3': 'Sheep 3', 'シープ4': 'Sheep 4', 'ソジュ': 'Soju', 'オリンピックカーブ': 'Olympic Curve', 'クリフサイド': 'Cliffside', 'ホワイトフェイス': 'Whiteface', 'デビルズ・ハイウェイ': "Devil's Highway", 'シェイディ2': 'Shady II', 'ラビリンス': 'Labyrinth', 'ベナムズ・ベンド': "Benham's Bend", 'シケイン': 'Chicane', 'ハート': 'The Heart', 'ダブルS': 'Double S', 'オメガ': 'Omega', 'フィニッシュコーナー': 'Finish Corner', 'サニーコーナー': 'Sunny Corner', 'スノーウィーコーナー': 'Snowy Corner', 'アルバーツ・アレー': "Albert's Alley", 'ワサッチ': 'Wasatch', 'フィニッシュカーブ': 'Finish Curve', 'ヴェルティンス・クライゼル': 'Veltins-Kreisel', 'Sコンビネーション': 'S-Kombination', 'シャンプラ': 'Champlas', 'ガンチョ': 'Gancio', 'イル・ムーロ': 'Il Muro', 'ジェメッリ': 'Gemelli', 'トロ': 'Toro', 'チェザーナ': 'Cesana', 'ニーノ・ビッビア': 'Nino Bibbia', 'ムゼオ': 'Museo', 'シャベルトン': 'Chaberton', 'ラヴァトリーチェ': 'Lavatrice', 'コンプレッショーネ': 'Compressione', 'パウル・ヒルドガルトナー': 'Paul Hildgartner', 'パリオル': 'Pariol', 'エウジェニオ・モンティ': 'Eugenio Monti', 'ヴァッツマン': 'Watzmann', 'グリュンシュタイン': 'Grünstein', 'ブリュッケン': 'Brücke', 'トイフェルスミューレ': 'Teufelsmühle', 'シュランゲングルーベ': 'Schlangengrube', 'イェナー': 'Jenner', 'トゥルボドローム': 'Turbodrom', 'ケールシュタイン': 'Kehlstein', 'ヨーゼフ・フェント': 'Josef Fendt', 'エコーヴァント': 'Echowand' };
   const curveName = n => n ? L(n, CURVE_EN[n] || n) : '';
   // 国旗（ISO 2文字 → 絵文字）
   const flag = cc => cc && /^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map(ch => 0x1F1A5 + ch.charCodeAt(0))) : '';
