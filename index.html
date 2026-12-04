@@ -1704,7 +1704,7 @@ if (typeof document !== 'undefined') (function () {
     if (newCR) text += L('\n★ コースレコード更新！', '\n★ NEW COURSE RECORD!');
     else if (d !== null) text += L('\nコースレコード比 ', '\nvs course record ') + fmtD(d);
     if (S.crashed) text += L('（転倒あり）', ' (crashed)');
-    text += L('\nスタート ' + S.jumpT.toFixed(2) + 's / 壁ヒット ' + S.hits + '回\nこのタイム、抜ける？', '\nStart ' + S.jumpT.toFixed(2) + 's / wall hits ' + S.hits + '\nCan you beat it?');
+    text += L('\nスタート ' + S.jumpT.toFixed(2) + 's / 壁ヒット ' + S.hits + '回\n📩 挑戦状：このタイム、切れるかな？', '\nStart ' + S.jumpT.toFixed(2) + 's / wall hits ' + S.hits + '\n📩 I dare you: can you beat it?');
     const base = /^https?:/.test(location.href) ? location.href.split('#')[0].split('?')[0] : '';
     const url = base ? base + '#c=' + COURSE_DEF.id + '&t=' + S.finalT.toFixed(2) + (playerName ? '&n=' + encodeURIComponent(playerName) : '') : '';
     const done = msg => popup(msg, '#4fc3f7');
@@ -1740,10 +1740,16 @@ if (typeof document !== 'undefined') (function () {
       list.push({ id: 'right', x: W - 12 - BTN_W, y: BTN_Y, w: BTN_W, h: BTN_H, text: '▶', steer: 1 });
     } else if (mode === 'play' && (S.phase === 'dnf' || (S.phase === 'finish' && S.v < 60))) {
       const y = S.phase === 'dnf' ? 428 : 496;
-      if (S.phase === 'finish') {
+      if (S.phase === 'finish' && (newRecord || newCR)) {
+        // 自己ベスト・コースレコードを更新したときだけ、「挑戦状を送る」を大きく光らせる
+        list.push({ id: 'retry', x: 44, y, w: 124, h: 48, text: L('リトライ', 'RETRY') });
+        list.push({ id: 'rank', x: 178, y, w: 124, h: 48, text: L('ランキング', 'RANKING') });
+        list.push({ id: 'title', x: 312, y, w: 124, h: 48, text: L('コース選択', 'COURSES') });
+        list.push({ id: 'share', x: 60, y: 552, w: W - 120, h: 58, text: L('📩 挑戦状を送る', '📩 DARE A FRIEND'), sub: L('このタイム、友だちは切れるかな？', 'Can your friends beat this time?'), glow: true });
+      } else if (S.phase === 'finish') {
         list.push({ id: 'retry', x: 44, y, w: 92, h: 48, text: L('リトライ', 'RETRY'), main: true });
         list.push({ id: 'rank', x: 144, y, w: 92, h: 48, text: L('ランキング', 'RANKING') });
-        list.push({ id: 'share', x: 244, y, w: 92, h: 48, text: L('シェア', 'SHARE') });
+        list.push({ id: 'share', x: 244, y, w: 92, h: 48, text: L('📩 挑戦状', '📩 DARE') });
         list.push({ id: 'title', x: 344, y, w: 92, h: 48, text: L('コース選択', 'COURSES') });
       } else {
         list.push({ id: 'retry', x: W / 2 - 165, y, w: 155, h: 48, text: L('リトライ', 'RETRY'), main: true });
@@ -1819,8 +1825,11 @@ if (typeof document !== 'undefined') (function () {
     for (const b of buttons()) {
       const held = b.steer ? Math.sign(steer) === b.steer : now - (btnFlash[b.id] || 0) < 120;
       const hot = b.id === 'jump' && JUMP_S - S.s <= GOOD_WIN;
-      ctx.fillStyle = held ? 'rgba(255,255,255,0.85)' : hot ? 'rgba(126,224,129,0.92)' : b.main ? 'rgba(79,195,247,0.55)' : 'rgba(13,27,42,0.55)';
-      roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill();
+      ctx.fillStyle = held ? 'rgba(255,255,255,0.85)' : hot ? 'rgba(126,224,129,0.92)' : b.glow ? 'rgba(255,159,67,0.92)' : b.main ? 'rgba(79,195,247,0.55)' : 'rgba(13,27,42,0.55)';
+      roundRect(b.x, b.y, b.w, b.h, 14);
+      if (b.glow && !held) {   // ふわっと光る
+        ctx.save(); ctx.shadowColor = 'rgba(255,209,102,0.95)'; ctx.shadowBlur = 14 + 12 * Math.sin(now / 220); ctx.fill(); ctx.restore();
+      } else ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'center';
       ctx.fillStyle = held || hot ? '#0d1b2a' : '#ffffff';
