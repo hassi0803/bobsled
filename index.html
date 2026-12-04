@@ -6,8 +6,14 @@
 <title>BOBSLED - ボブスレー体験ゲーム</title>
 <meta name="description" content="一人称視点で滑るボブスレーゲーム。押して、乗り込んで、遠心力と戦え。長野・コルティナ・ウィスラー・サンモリッツなど世界の実在コースを再現。スマホ対応。">
 <meta property="og:title" content="BOBSLED - ボブスレー体験ゲーム">
-<meta property="og:description" content="押して、乗り込んで、遠心力と戦え。コースレコード60秒を切れるか？スマホでそのまま遊べます。">
+<meta property="og:description" content="押して、乗り込んで、遠心力と戦え。長野・札幌（手稲山）・サンモリッツなど、20を超える実在のコースを再現。友だちのタイムに挑戦しよう。スマホでそのまま遊べます。">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://hassi0803.github.io/bobsled/">
+<meta property="og:image" content="https://hassi0803.github.io/bobsled/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://hassi0803.github.io/bobsled/og.png">
 <meta name="theme-color" content="#0d1b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,17 +44,47 @@ window.FIREBASE_CONFIG = {
   projectId: "bobsled-hassi0803",
   storageBucket: "bobsled-hassi0803.firebasestorage.app",
   messagingSenderId: "37054217867",
-  appId: "1:37054217867:web:2a7ca03d41e0dbc9ef5e8e"
+  appId: "1:37054217867:web:2a7ca03d41e0dbc9ef5e8e",
+  measurementId: "G-GQ4HPNJDK8"
 };
+// ===== 利用計測（Google アナリティクス）の窓口 =====
+// ゲームからは BA.log('run_start', { course }) のように呼ぶ。名前などの個人情報は送らない
+// アナリティクスの準備ができる前に呼ばれた分はためておき、準備ができたらまとめて送る（使えない環境では何もしない）
+window.BA = (() => {
+  const q = []; let send = null;
+  return {
+    log(name, params) {
+      try { if (send) send(name, params || {}); else if (q.length < 50) q.push([name, params || {}]); } catch (e) {}
+    },
+    _ready(f) {
+      send = f;
+      while (q.length) { const [n, p] = q.shift(); try { f(n, p); } catch (e) {} }
+    },
+  };
+})();
 </script>
 <script type="module">
 // Firebase を読み込み、匿名ログインして window.LB（ランキングの読み書き）を用意する
 const CFG = window.FIREBASE_CONFIG;
+const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
+// 利用計測：ランキングとは別に準備する（どちらかが失敗しても、もう片方とゲームはそのまま動く）
+async function initAnalytics(app) {
+  try {
+    if (!CFG.measurementId) return;
+    const G = await import(B + 'firebase-analytics.js');
+    if (!(await G.isSupported())) return;
+    const an = G.getAnalytics(app);
+    window.BA._ready((name, params) => G.logEvent(an, name, params));
+  } catch (e) {
+    console.warn('利用計測は使えません', e);
+  }
+}
 if (CFG) (async () => {
   try {
-    const B = 'https://www.gstatic.com/firebasejs/10.12.2/';
-    const [A, U, F] = await Promise.all([import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
+    const A = await import(B + 'firebase-app.js');
     const app = A.initializeApp(CFG);
+    initAnalytics(app);
+    const [U, F] = await Promise.all([import(B + 'firebase-auth.js'), import(B + 'firebase-firestore.js')]);
     const db = F.getFirestore(app);
     // ログイン情報は localStorage に保存する（Safari はブラウザを閉じると IndexedDB が消えることがあり、別人扱いになっていた）
     //  既に IndexedDB に入っている人の情報は、Firebase が自動で localStorage に移す
@@ -1242,6 +1278,41 @@ if (typeof document !== 'undefined') (function () {
   let boardTime = [-1, -1, -1, -1];
   let clock = 0;                 // 演出用のゲーム内時計（ms）
 
+  // ---- 挑戦状（シェアされたリンク #c=コースid&t=タイム&n=名前 、または #コースid） ----
+  let challenge = null;   // { c: コースid, t: タイム, n: 名前 }
+  function readHash() {
+    const h = location.hash.slice(1);
+    if (!h) return -1;
+    let id = h, ch = null;
+    if (h.includes('=')) {
+      const q = new URLSearchParams(h);
+      id = q.get('c') || '';
+      const t = parseFloat(q.get('t'));
+      if (isFinite(t) && t >= 20 && t <= 600) ch = { c: id, t: Math.round(t * 100) / 100, n: Array.from((q.get('n') || '').trim()).slice(0, 12).join('') };
+    } else { try { id = decodeURIComponent(h); } catch (e) {} }
+    const i = COURSES.findIndex(c => c.id === id);
+    if (i < 0) return -1;
+    challenge = ch;
+    return i;
+  }
+  // 今選んでいるコースの挑戦状があるか
+  const chOn = () => !!challenge && challenge.c === COURSE_DEF.id;
+  // 挑戦状のタイムとの差（1/100秒単位でそろえる。マイナスなら勝ち）
+  const chDiff = () => (Math.round(S.finalT * 100) - Math.round(challenge.t * 100)) / 100;
+  function chText(head) {
+    const who = challenge.n;
+    if (head) return L('📩 挑戦状：' + (who ? who + ' の ' : '') + fmt(challenge.t) + ' を切れ！', '📩 Challenge: beat ' + (who ? who + "'s " : '') + fmt(challenge.t) + '!');
+    const d = chDiff();
+    return L('挑戦状 ' + (who ? who + ' の ' : '') + fmt(challenge.t) + '  ' + fmtD(d) + '  ' + (d < 0 ? '勝ち！' : d > 0 ? '負け' : '引き分け'),
+      'Challenge ' + (who ? who + ' ' : '') + fmt(challenge.t) + '  ' + fmtD(d) + '  ' + (d < 0 ? 'WIN!' : d > 0 ? 'LOSE' : 'DRAW'));
+  }
+  // 幅に収まるように文字を小さくして中央に書く
+  function fitText(txt, y, size, color, weight, maxW) {
+    ctx.font = `${weight} ${size}px system-ui,"Hiragino Sans",sans-serif`;
+    while (size > 8 && ctx.measureText(txt).width > maxW) { size -= 0.5; ctx.font = `${weight} ${size}px system-ui,"Hiragino Sans",sans-serif`; }
+    centerText(txt, y, size, color, weight);
+  }
+
   // ---- コース選択 ----
   function selectCourse(i) {
     i = (i + COURSES.length) % COURSES.length;
@@ -1256,6 +1327,7 @@ if (typeof document !== 'undefined') (function () {
   }
 
   function startRace() {
+    window.BA.log('run_start', { course: COURSE_DEF.id });
     S = newSim();
     mode = 'countdown';
     countdown = 3;
@@ -1633,7 +1705,8 @@ if (typeof document !== 'undefined') (function () {
     else if (d !== null) text += L('\nコースレコード比 ', '\nvs course record ') + fmtD(d);
     if (S.crashed) text += L('（転倒あり）', ' (crashed)');
     text += L('\nスタート ' + S.jumpT.toFixed(2) + 's / 壁ヒット ' + S.hits + '回\nこのタイム、抜ける？', '\nStart ' + S.jumpT.toFixed(2) + 's / wall hits ' + S.hits + '\nCan you beat it?');
-    const url = /^https?:/.test(location.href) ? location.href.split('#')[0] : '';
+    const base = /^https?:/.test(location.href) ? location.href.split('#')[0].split('?')[0] : '';
+    const url = base ? base + '#c=' + COURSE_DEF.id + '&t=' + S.finalT.toFixed(2) + (playerName ? '&n=' + encodeURIComponent(playerName) : '') : '';
     const done = msg => popup(msg, '#4fc3f7');
     if (navigator.share) { navigator.share({ text, url: url || undefined }).catch(() => {}); return; }
     const all = text + (url ? '\n' + url : '');
@@ -1953,6 +2026,7 @@ if (typeof document !== 'undefined') (function () {
         const d = diffAt(e.i, rec);
         if (d !== null) sfx.chime(d <= 0 ? 2 : 1);
       } else if (e.type === 'dnf') {
+        window.BA.log('run_dnf', { course: COURSE_DEF.id });
         popup(L('停止…', 'Stopped…'), '#ff6b6b');
         sfx.fail();
       } else if (e.type === 'crash') {
@@ -1964,12 +2038,14 @@ if (typeof document !== 'undefined') (function () {
         else if (e.q > 0.6) popup('GOOD LINE', '#7ee081');
         else if (e.q < 0.3) popup('ROUGH', '#ff6b6b');
       } else if (e.type === 'finish') {
+        window.BA.log('run_finish', { course: COURSE_DEF.id, time: +S.finalT.toFixed(2), crashed: S.crashed ? 'yes' : 'no' });
         prevBest = best; prevPb = pb; prevRec = rec;
         const run = { t: S.finalT, splits: S.splits.slice(), mine: true, crashed: S.crashed, name: playerName };
         lbMsg = '';
         if ((pb === null || S.finalT < pb.t)) { pb = run; best = run.t; saveJSON(COURSE_DEF.best, run); newRecord = true; }
         if ((rec === null || S.finalT < rec.t)) { rec = run; saveJSON(crKey(COURSE_DEF), run); newCR = true; }
         perImproved = updatePeriods(COURSE_DEF, run);
+        if (chOn() && chDiff() < 0) popup(L('挑戦状クリア！', 'Challenge cleared!'), '#7ee081');
         const pers = perImproved.concat(newRecord ? ['all'] : []);
         if (pers.length && lbOn()) submitRun(COURSE_DEF, run, true, pers);
         sfx.finish(newRecord);
@@ -2764,7 +2840,8 @@ if (typeof document !== 'undefined') (function () {
       drawCourseCards();
       drawCourseDots();
       centerText((COURSE_DEF.cc ? flag(COURSE_DEF.cc) + ' ' : '') + L(COURSE_DEF.country[0], COURSE_DEF.country[1]) + '　' + L(COURSE_DEF.sub, COURSE_DEF.subEn), 384, 13, '#ffffff', '800');
-      centerText(L(COURSE_DEF.feat[0], COURSE_DEF.feat[1]), 402, 11.5, '#ffd166', '700');
+      if (chOn()) fitText(chText(true), 403, 13, '#ff9f43', '900', W - 84);
+      else centerText(L(COURSE_DEF.feat[0], COURSE_DEF.feat[1]), 402, 11.5, '#ffd166', '700');
       // 操作はこの3つだけ
       const keysHelp = [[L('SPACE 連打', 'Tap SPACE'), L('プッシュ', 'Push')], ['↓', L('乗り込み', 'Load in')], ['← →', L('操縦', 'Steer')]];
       keysHelp.forEach(([k, t], i) => {
@@ -2816,8 +2893,10 @@ if (typeof document !== 'undefined') (function () {
       const a = clamp((1300 - S.v) / 500, 0, 1);
       ctx.globalAlpha = a;
       panel(40, 150, W - 80, 400);
-      centerText('FINISH!', 205, 38, '#ffffff', '900');
-      centerText(fmt(S.finalT), 265, 46, '#ffffff', '800');
+      const ch = chOn();
+      centerText('FINISH!', ch ? 193 : 205, ch ? 34 : 38, '#ffffff', '900');
+      if (ch) fitText(chText(false), 222, 15, dCol(chDiff()), '900', W - 100);
+      centerText(fmt(S.finalT), ch ? 270 : 265, ch ? 42 : 46, '#ffffff', '800');
       if (newCR) {
         ctx.globalAlpha = a * (0.6 + 0.4 * Math.sin(performance.now() / 150));
         centerText('★ NEW COURSE RECORD ★', 300, 22, '#ffd166', '900');
@@ -2882,8 +2961,14 @@ if (typeof document !== 'undefined') (function () {
 
   (function () {
     let id = null; try { id = localStorage.getItem('bobsled_course'); } catch (e) {}
-    selectCourse(Math.max(0, COURSES.findIndex(c => c.id === id)));
+    const hi = readHash();   // リンクで指定されたコースを、前回のコースより優先する
+    selectCourse(hi >= 0 ? hi : Math.max(0, COURSES.findIndex(c => c.id === id)));
   })();
+  addEventListener('hashchange', () => {
+    if (mode !== 'title') return;
+    const i = readHash();
+    if (i >= 0 && i !== COURSE_IDX) selectCourse(i);
+  });
 
   let last = performance.now();
   function frame(now) {
