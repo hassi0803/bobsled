@@ -1796,10 +1796,19 @@ if (typeof document !== 'undefined') (function () {
   function touchSteer() { let s = 0; for (const v of touchMap.values()) s += v; return clamp(s, -1, 1); }
   // ボタンの上ならそのボタン、外なら画面の左右半分でステア
   const steerAt = p => { const b = hitBtn(p); return b && b.steer ? b.steer : (p.x < W / 2 ? -1 : 1); };
+  // 挑戦状（共有）ボタンだけは、指を離したときに動かす。
+  //  iPhone は「指を離した瞬間」でないと共有画面を開かせてくれない（触れた瞬間だと断られる）
+  const sharePress = new Set();
+  function shareRelease(id, p) {
+    if (!sharePress.delete(id)) return;
+    const b = hitBtn(p);
+    if (b && b.id === 'share') { sfx.click(); shareResult(); }
+  }
   function pointerDown(id, p) {
     if (mode === 'title' && titleTap(p)) return;
     if (mode === 'list' && listTap(p)) return;
     const b = hitBtn(p);
+    if (b && b.id === 'share') { btnFlash.share = performance.now(); sharePress.add(id); return; }
     if (b) { btnFlash[b.id] = performance.now(); if (!b.steer) { if (b.id !== 'push') sfx.click(); pressBtn(b); return; } }
     if (canRestart()) { startRace(); return; }
     if (mode === 'ranking' || mode === 'list') return;
@@ -1814,12 +1823,12 @@ if (typeof document !== 'undefined') (function () {
     e.preventDefault();
     for (const t of e.changedTouches) if (touchMap.has(t.identifier)) touchMap.set(t.identifier, steerAt(toLocal(t)));
   }, { passive: false });
-  const endTouch = e => { for (const t of e.changedTouches) touchMap.delete(t.identifier); };
+  const endTouch = e => { for (const t of e.changedTouches) { touchMap.delete(t.identifier); if (e.type === 'touchend') shareRelease(t.identifier, toLocal(t)); else sharePress.delete(t.identifier); } };
   cv.addEventListener('touchend', endTouch);
   cv.addEventListener('touchcancel', endTouch);
   cv.addEventListener('mousedown', e => { pointerDown('mouse', toLocal(e)); });
   addEventListener('mousemove', e => { if (touchMap.has('mouse')) touchMap.set('mouse', steerAt(toLocal(e))); });
-  addEventListener('mouseup', () => touchMap.delete('mouse'));
+  addEventListener('mouseup', e => { touchMap.delete('mouse'); shareRelease('mouse', toLocal(e)); });
   function drawButtons() {
     const now = performance.now();
     const steer = clamp((keys.right ? 1 : 0) - (keys.left ? 1 : 0) + touchSteer(), -1, 1);
