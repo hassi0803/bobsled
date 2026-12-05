@@ -9,11 +9,11 @@
 <meta property="og:description" content="押して、乗り込んで、遠心力と戦え。長野・札幌（手稲山）・サンモリッツなど、20を超える実在のコースを再現。友だちのタイムに挑戦しよう。スマホでそのまま遊べます。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://hassi0803.github.io/bobsled/">
-<meta property="og:image" content="https://hassi0803.github.io/bobsled/og.png">
+<meta property="og:image" content="https://hassi0803.github.io/bobsled/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://hassi0803.github.io/bobsled/og.png">
+<meta name="twitter:image" content="https://hassi0803.github.io/bobsled/og.jpg">
 <meta name="theme-color" content="#0d1b2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1708,8 +1708,9 @@ if (typeof document !== 'undefined') (function () {
     const base = /^https?:/.test(location.href) ? location.href.split('#')[0].split('?')[0] : '';
     const url = base ? base + '#c=' + COURSE_DEF.id + '&t=' + S.finalT.toFixed(2) + (playerName ? '&n=' + encodeURIComponent(playerName) : '') : '';
     const done = msg => popup(msg, '#4fc3f7');
-    if (navigator.share) { navigator.share({ text, url: url || undefined }).catch(() => {}); return; }
+    // URL は text の最後に入れる（url で渡すと、iPhone が共有画面の前にリンクのプレビューを読み込んで遅くなる）
     const all = text + (url ? '\n' + url : '');
+    if (navigator.share) { navigator.share({ text: all }).catch(() => {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(all).then(() => done(L('コピーしました', 'Copied')), () => done(L('コピーできませんでした', 'Copy failed')));
     else done(L('コピーできませんでした', 'Copy failed'));
   }
