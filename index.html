@@ -2710,6 +2710,20 @@ if (typeof document !== 'undefined') (function () {
     if (dp !== null && !(rec && rec.mine)) sub += L('   自己ベスト比 ', '   vs PB ') + fmtD(dp);
     label(sub, 24, 123, '#9fc3e0', 10.5);
   }
+  // 滑走中の上：今のコース（国旗＋名前）。タイムとミニマップの間に小さく出す
+  function drawCourseTag() {
+    const nm = L(COURSE_DEF.sub.replace(/（.*）/, ''), COURSE_DEF.name);
+    const txt = (COURSE_DEF.cc ? flag(COURSE_DEF.cc) + ' ' : '') + nm;
+    const cx = 269, maxW = 128;
+    let size = 13;
+    ctx.font = `bold ${size}px system-ui,"Hiragino Sans",sans-serif`;
+    while (size > 9 && ctx.measureText(txt).width > maxW) { size -= 0.5; ctx.font = `bold ${size}px system-ui,"Hiragino Sans",sans-serif`; }
+    const w = Math.min(maxW, ctx.measureText(txt).width) + 18;
+    panel(cx - w / 2, 12, w, 26);
+    ctx.textAlign = 'center';
+    label(txt, cx, 30, '#ffffff', size);
+    ctx.textAlign = 'left';
+  }
   function drawHUD() {
     ctx.textAlign = 'left';
     panel(12, 12, 182, 66);
@@ -2718,6 +2732,7 @@ if (typeof document !== 'undefined') (function () {
     ctx.font = 'bold 28px ui-monospace,Menlo,monospace';
     ctx.fillText(S.phase === 'dnf' ? 'DNF' : fmt(S.phase === 'finish' ? S.finalT : S.t), 24, 60);
     label('BEST  ' + fmt(best) + (rec ? '   CR ' + fmt(rec.t) : ''), 24, 74);
+    drawCourseTag();
     if (lastSplit >= 0 && S.phase !== 'finish') drawSplitPanel();
     else if (S.jumpRating && S.phase !== 'finish') {
       panel(12, 84, 182, 26);
