@@ -219,7 +219,7 @@ const COURSES = [
     //  勾配 … 実際は速度がゴールまで上がり続け、ゴール付近で約140km/h（2020年W杯の計測）。
     //          そのため上を 8%・下を 12% にして、下ほど急になるようにした（区間ごとの値は推定）
     id: 'moritz', games: [1928, 1948], name: 'ST. MORITZ', sub: 'サンモリッツ（1928・1948年大会コース）', subEn: 'St. Moritz (1928 & 1948 Games track)', cc: 'CH', country: ['スイス', 'Switzerland'],
-    feat: ['世界で唯一の天然氷のコース。長い直線のあとに大カーブが続く', 'The only natural-ice track: a long straight, then big curves'], best: 'bobsled_pb_moritz_v1', rec: [4.96, 25.00, 40.69, 54.44, 67.37, 79.40],
+    feat: ['世界で唯一の天然氷のコース。長い直線のあとに大カーブが続く', 'The only natural-ice track: a long straight, then big curves'], best: 'bobsled_pb_moritz_v2', kv: 2, rec: [4.96, 25.00, 40.69, 54.44, 67.37, 79.40],
     startLen: 400, startG: 0.11, finLen: 400, finG: 0.06, len: 1722, gk: 0.776,
     layout: [
       { a:  -10, R: 16400, g: 0.080, gap:  1440, bank: 0, name: 'キンク1' },
@@ -1255,10 +1255,13 @@ if (typeof document !== 'undefined') (function () {
   // ---- ベストタイム ----
   // 自己ベストとコースレコードは、どちらも区間タイム付きで保存する
   // （旧形式の記録はリセット）
-  try { ['bobsled_best', 'bobsled_best_v2', 'bobsled_best_v3', 'bobsled_best_nagano_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  try { ['bobsled_best', 'bobsled_best_v2', 'bobsled_best_v3', 'bobsled_best_nagano_v1',
+    // サンモリッツは 2026-12-03 20:15 に作り直した。それより前の（速い）コースの記録を消す
+    'bobsled_pb_moritz_v1', 'bobsled_cr_moritz_v2', 'bobsled_pp_moritz'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
   const loadJSON = k => { try { const v = JSON.parse(localStorage.getItem(k)); return v && isFinite(v.t) ? v : null; } catch (e) { return null; } };
   const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  const crKey = def => 'bobsled_cr_' + def.id + '_v2';
+  // kv：コースを作り直したときに上げる番号。古いコースで出た記録（端末の中）を使わない・送り直さないため
+  const crKey = def => 'bobsled_cr_' + def.id + '_v2' + (def.kv ? '_k' + def.kv : '');
   const loadBestOf = def => loadJSON(def.best);
   const defaultRec = def => def.rec ? { t: def.rec[def.rec.length - 1], splits: def.rec.slice(0, -1), mine: false, name: '' } : null;
   const loadRecOf = def => loadJSON(crKey(def)) || defaultRec(def);
@@ -1466,7 +1469,7 @@ if (typeof document !== 'undefined') (function () {
   }
   const boardId = (def, g, perKey) => def.id + '__' + (g ? 'g_' + g : 'all') + (perKey ? '__' + perKey : '');
   // 自分の期間ベスト（端末に保存）
-  const ppKey = def => 'bobsled_pp_' + def.id;
+  const ppKey = def => 'bobsled_pp_' + def.id + (def.kv ? '_k' + def.kv : '');
   const loadPP = def => { try { return JSON.parse(localStorage.getItem(ppKey(def))) || {}; } catch (e) { return {}; } };
   function myPeriodBest(def, per) {
     if (per === 'all') return loadBestOf(def);
