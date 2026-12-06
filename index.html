@@ -209,6 +209,9 @@ function wallTop(b, fh = floorOf(b)) {
 //  コース
 //    a: 曲がる角度（右が+）  R: 半径(px)  g: 勾配  gap: 次のカーブまでの直線  gg: 直線の勾配（省略時は g）
 // =====================================================================
+// 難易度 diff（★1〜5）… ゲームの計算で決めた。コンピューターの運転手に、反応の遅れをだんだん大きくして
+//   各コースを何度も滑らせ、①何段階目で転倒し始めるか ②転倒の多さ ③ふつうの運転での壁ヒット数 を点数にして並べ、
+//   ★1:2・★2:5・★3:8・★4:5・★5:3 コースに分けた（2026-12-06 時点の23コース）
 const COURSES = [
   {
     // サンモリッツ＝ツェレリーナ（スイス）Olympia Bob Run St. Moritz–Celerina
@@ -218,7 +221,7 @@ const COURSES = [
     //  確認 … IBSFの形の図（Track_Profile_(SUI)_St_Moritz.svg）とも同じ形（細かいカーブはまとめて描かれている）。
     //  勾配 … 実際は速度がゴールまで上がり続け、ゴール付近で約140km/h（2020年W杯の計測）。
     //          そのため上を 8%・下を 12% にして、下ほど急になるようにした（区間ごとの値は推定）
-    id: 'moritz', games: [1928, 1948], name: 'ST. MORITZ', sub: 'サンモリッツ（1928・1948年大会コース）', subEn: 'St. Moritz (1928 & 1948 Games track)', cc: 'CH', country: ['スイス', 'Switzerland'],
+    id: 'moritz', diff: 3, games: [1928, 1948], name: 'ST. MORITZ', sub: 'サンモリッツ（1928・1948年大会コース）', subEn: 'St. Moritz (1928 & 1948 Games track)', cc: 'CH', country: ['スイス', 'Switzerland'],
     feat: ['世界で唯一の天然氷のコース。長い直線のあとに大カーブが続く', 'The only natural-ice track: a long straight, then big curves'], best: 'bobsled_pb_moritz_v2', kv: 2, rec: [4.96, 25.00, 40.69, 54.44, 67.37, 79.40],
     startLen: 400, startG: 0.11, finLen: 400, finG: 0.06, len: 1722, gk: 0.776,
     layout: [
@@ -247,7 +250,7 @@ const COURSES = [
     //  ボブ距離 1,563.7m・高低差 132m・平均 8.4%・最大 15%（1972年公式報告書）
     //  形 … 手稲山ボブスレー競技場のコース図（C-1〜C-13）の線から角度と長さを計算し、1,563.7m に縮尺。
     //       勾配 … 同じ図の高低差の図から、区間ごとに読み取り
-    id: 'teine', games: [1972], name: 'TEINE', sub: '手稲山（1972年札幌大会コース）', subEn: 'Mt. Teine (1972 Sapporo Games track)', cc: 'JP', country: ['日本', 'Japan'],
+    id: 'teine', diff: 2, games: [1972], name: 'TEINE', sub: '手稲山（1972年札幌大会コース）', subEn: 'Mt. Teine (1972 Sapporo Games track)', cc: 'JP', country: ['日本', 'Japan'],
     feat: ['日本初のボブスレーコース。前半と終盤に急な下りがある', "Japan's first bob track, with steep drops early and late"], best: 'bobsled_pb_teine_v1', theme: 'heavy', rec: [4.96, 23.28, 35.54, 48.68, 60.77, 71.52],
     startLen: 1800, startG: 0.050, finLen: 1320, finG: 0.063, len: 1564, gk: 1.019,
     layout: [
@@ -271,7 +274,7 @@ const COURSES = [
     //  距離 1,270m・14カーブ・高低差 98m（Wikipedia）
     //  形 … Wikimedia の地図（Kunsteisbahn_Bob-Rodel_Igls_(Karte).png）の赤線から角度と長さを計算。
     //       ボブスタート直後のごく小さな左は直線として扱う（公式の14カーブに合わせる）。クライゼルは立体交差してほぼ一回転
-    id: 'igls', games: [1976], name: 'IGLS', sub: 'イグルス（1976年大会コース）', subEn: 'Igls (1976 Games track)', cc: 'AT', country: ['オーストリア', 'Austria'],
+    id: 'igls', diff: 3, games: [1976], name: 'IGLS', sub: 'イグルス（1976年大会コース）', subEn: 'Igls (1976 Games track)', cc: 'AT', country: ['オーストリア', 'Austria'],
     feat: ['短くてスピードも控えめな初心者向けコース。途中にほぼ一回転する大カーブ', 'A short, gentler track for beginners, with one near-full loop'], best: 'bobsled_pb_igls_v1', rec: [4.96, 18.57, 29.21, 38.98, 48.61, 58.44],
     startLen: 2240, startG: 0.10, finLen: 1200, finG: 0.05, len: 1270, gk: 0.97,
     layout: [
@@ -299,7 +302,7 @@ const COURSES = [
     //       図の曲がり18個を、名前付きカーブ（クリフサイド〜ハート）の順に当てはめ、
     //       図に描かれていない直線上の小さなシケイン（C15・C16）を足して20カーブ（シケインの形は推定）
     //  ゲームでは「1980年大会の会場」として五輪コースに並べる（コースそのものは2000年完成の今のもの）
-    id: 'lakeplacid', games: [1980], name: 'LAKE PLACID', sub: 'レークプラシッド（1980年大会の会場）', subEn: 'Lake Placid (1980 Games venue)', cc: 'US', country: ['アメリカ', 'USA'],
+    id: 'lakeplacid', diff: 4, games: [1980], name: 'LAKE PLACID', sub: 'レークプラシッド（1980年大会の会場）', subEn: 'Lake Placid (1980 Games venue)', cc: 'US', country: ['アメリカ', 'USA'],
     feat: ['名前付きの難所が続くコース。最後はハート形の大きなループ', 'Famous named sections, ending in the heart-shaped loop'], best: 'bobsled_pb_lakeplacid_v1', rec: [4.96, 20.04, 32.84, 44.26, 55.28, 65.84],
     startLen: 1440, startG: 0.11, finLen: 1000, finG: 0.03, len: 1455, gk: 0.954,
     layout: [
@@ -330,7 +333,7 @@ const COURSES = [
     //  ボブ距離 1,300m・13カーブ・高低差 125.9m（Wikipedia／1984年公式報告書）
     //  形 … OpenStreetMap のコースの線（実寸）から角度と長さを計算。スタートから 1,300m をゴールとした（最後のカーブの約50m先）
     //  勾配 … カーブごとの勾配（Wikipedia。一部不確か）を比率として使い、全体を高低差に合わせた
-    id: 'sarajevo', games: [1984], name: 'SARAJEVO', sub: 'サラエボ（1984年大会コース）', subEn: 'Sarajevo (1984 Games track)', cc: 'BA', country: ['ボスニア・ヘルツェゴビナ', 'Bosnia and Herzegovina'],
+    id: 'sarajevo', diff: 3, games: [1984], name: 'SARAJEVO', sub: 'サラエボ（1984年大会コース）', subEn: 'Sarajevo (1984 Games track)', cc: 'BA', country: ['ボスニア・ヘルツェゴビナ', 'Bosnia and Herzegovina'],
     feat: ['急な下りが続き、中盤に大きなオメガ。最後はぐるっと回ってゴール', 'Steep all the way, a big Omega mid-run and a sweeping finish'], best: 'bobsled_pb_sarajevo_v1', rec: [4.96, 19.48, 29.62, 38.01, 46.31, 54.76],
     startLen: 2720, startG: 0.10, finLen: 2000, finG: 0.03, len: 1300, gk: 0.750,
     layout: [
@@ -354,7 +357,7 @@ const COURSES = [
     //  ボブ距離 1,475m・14カーブ・高低差 121.48m・平均 8%（Wikipedia）
     //  形 … Wikimedia の形の図（Track_Profile_(CAN)_Calgary.svg）の線から角度と長さを計算。
     //       最後のカーブの約36m先をゴールとして、そこまでを 1,475m に縮尺。カーブ名は Wikipedia の番号どおり
-    id: 'calgary', games: [1988], name: 'CALGARY', sub: 'カルガリー（1988年大会コース）', subEn: 'Calgary (1988 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
+    id: 'calgary', diff: 3, games: [1988], name: 'CALGARY', sub: 'カルガリー（1988年大会コース）', subEn: 'Calgary (1988 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
     feat: ['中盤にオメガと、ぐるっと270°回るクライゼル。最後は細かいラビリンス', 'The Omega, a 270° Kreisel, then a quick Labyrinth'], best: 'bobsled_pb_calgary_v1', rec: [4.96, 20.59, 32.60, 43.76, 54.04, 64.60],
     startLen: 2200, startG: 0.09, finLen: 1440, finG: 0.03, len: 1475, gk: 1.064,
     layout: [
@@ -380,7 +383,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(FRA)_La_Plagne.svg）の線から角度と長さを計算。
     //       最後のカーブの約30m先をゴールとして、そこまでを 1,507m に縮尺。
     //       図で見分けられる曲がりは17（最後の大ループは右80°と右190°の2つに分けた）
-    id: 'laplagne', games: [1992], name: 'LA PLAGNE', sub: 'ラ・プラーニュ（1992年大会コース）', subEn: 'La Plagne (1992 Games track)', cc: 'FR', country: ['フランス', 'France'],
+    id: 'laplagne', diff: 4, games: [1992], name: 'LA PLAGNE', sub: 'ラ・プラーニュ（1992年大会コース）', subEn: 'La Plagne (1992 Games track)', cc: 'FR', country: ['フランス', 'France'],
     feat: ['直線がほとんどなく、左右の大きなヘアピンが休みなく続く', 'Almost no straights: big hairpins one after another'], best: 'bobsled_pb_laplagne_v1', rec: [4.96, 20.61, 32.88, 44.36, 55.01, 65.74],
     startLen: 200, startG: 0.11, finLen: 1200, finG: 0.03, len: 1507, gk: 1.007,
     layout: [
@@ -409,7 +412,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(NOR)_Lillehammer.svg）の線から角度と長さを計算。
     //       最後のカーブの約26m先をゴールとして、そこまでを 1,365m に縮尺（残りは減速区間）
     //  カーブ番号の割り当て・勾配の配分は推定
-    id: 'lillehammer', games: [1994], name: 'LILLEHAMMER', sub: 'リレハンメル（1994年大会コース）', subEn: 'Lillehammer (1994 Games track)', cc: 'NO', country: ['ノルウェー', 'Norway'],
+    id: 'lillehammer', diff: 2, games: [1994], name: 'LILLEHAMMER', sub: 'リレハンメル（1994年大会コース）', subEn: 'Lillehammer (1994 Games track)', cc: 'NO', country: ['ノルウェー', 'Norway'],
     feat: ['短めのコース。後半は左右の大きなカーブが休みなく続く', 'A shortish track; the second half is non-stop big curves'], best: 'bobsled_pb_lillehammer_v1', rec: [4.96, 19.86, 31.60, 42.18, 51.78, 62.03],
     startLen: 400, startG: 0.11, finLen: 1040, finG: 0.03, len: 1365, gk: 0.964,
     layout: [
@@ -436,7 +439,7 @@ const COURSES = [
     //  角度・左右 … 長野市の公式コース図から読み取り
     //  区間の長さ … 滑走カメラ映像（YouTube）の各カーブ・直線の所要時間から速度推定で逆算
     //  競技距離 1,360m・15カーブ。上り坂：9カーブ後（約4%）と 11〜12カーブ間（約10%）
-    id: 'nagano', games: [1998], name: 'NAGANO', sub: '長野（1998年大会コース）', subEn: 'Nagano (1998 Games track)', cc: 'JP', country: ['日本', 'Japan'],
+    id: 'nagano', diff: 3, games: [1998], name: 'NAGANO', sub: '長野（1998年大会コース）', subEn: 'Nagano (1998 Games track)', cc: 'JP', country: ['日本', 'Japan'],
     feat: ['ヘアピンが多く、途中に上り坂が2か所ある珍しいコース', 'Many hairpins and two rare uphill sections'], best: 'bobsled_pb_nagano_v2', rec: [4.93, 18.88, 29.25, 38.79, 49.73, 60.00],
     startLen: 2320, startG: 0.095, finLen: 1800, finG: 0.05, len: 1360, gk: 1.08,
     layout: [
@@ -462,7 +465,7 @@ const COURSES = [
     //  ボブ距離 1,335m・15カーブ・高低差 103.5m・平均 7.8%（Wikipedia）
     //  形 … Wikimedia の形の図（Track_Profile_(USA)_Park_City.svg）の線から角度と長さを計算。
     //       最後のカーブの約38m先をゴールとして、そこまでを 1,335m に縮尺。カーブ名は Wikipedia の番号どおり
-    id: 'parkcity', games: [2002], name: 'PARK CITY', sub: 'パークシティ（2002年ソルトレイクシティ大会コース）', subEn: 'Park City (2002 Salt Lake City Games track)', cc: 'US', country: ['アメリカ', 'USA'],
+    id: 'parkcity', diff: 2, games: [2002], name: 'PARK CITY', sub: 'パークシティ（2002年ソルトレイクシティ大会コース）', subEn: 'Park City (2002 Salt Lake City Games track)', cc: 'US', country: ['アメリカ', 'USA'],
     feat: ['前半に大きなヘアピン、中盤は小さな切り返しが続くアルバーツ・アレー', "Big hairpins early, then the twisting Albert's Alley"], best: 'bobsled_pb_parkcity_v1', rec: [4.96, 19.89, 30.99, 41.35, 51.43, 61.50],
     startLen: 200, startG: 0.09, finLen: 1520, finG: 0.03, len: 1335, gk: 1.018,
     layout: [
@@ -489,7 +492,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(ITA)_Cesana.svg）の線から角度と長さを計算。
     //       最後のカーブの約33m先をゴールとして、そこまでを 1,435m に縮尺。
     //       図で見分けられる曲がりは17。図に描かれていない直線上の小さなシケイン（C12・C13）を足して19（シケインの形は推定）
-    id: 'cesana', games: [2006], name: 'CESANA', sub: 'チェザーナ（2006年トリノ大会コース）', subEn: 'Cesana (2006 Turin Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
+    id: 'cesana', diff: 4, games: [2006], name: 'CESANA', sub: 'チェザーナ（2006年トリノ大会コース）', subEn: 'Cesana (2006 Turin Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
     feat: ['19カーブが休みなく続く。双子のジェメッリ、3連続のトロ', '19 non-stop curves: the twin Gemelli and the triple Toro'], best: 'bobsled_pb_cesana_v1', rec: [4.96, 20.51, 32.63, 43.87, 54.87, 65.99],
     startLen: 400, startG: 0.09, finLen: 1320, finG: 0.03, len: 1435, gk: 1.030,
     layout: [
@@ -519,7 +522,7 @@ const COURSES = [
     //  距離 1,450m・16カーブ・スタート→最低点 150m 下り、最後の サンダーバード で 17m 上ってゴール
     //  形 … Wikimedia の線画コース図（Whistler_Sliding_Centre-track_map_english.svg）の中心線から角度と長さを計算
     //  左右・組み合わせ・C8（半径1000mの「曲がった直線」）・高低差 … 設計書（IBG Gurgel, Final Design 2004）で確認
-    id: 'whistler', games: [2010], name: 'WHISTLER', sub: 'ウィスラー（2010年大会コース）', subEn: 'Whistler (2010 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
+    id: 'whistler', diff: 5, games: [2010], name: 'WHISTLER', sub: 'ウィスラー（2010年大会コース）', subEn: 'Whistler (2010 Games track)', cc: 'CA', country: ['カナダ', 'Canada'],
     feat: ['世界最速のコース。急な下りでぐんぐん加速し、最後は上ってゴール', 'The fastest track in the world: steep drops, then an uphill finish'], best: 'bobsled_pb_whistler_v1', rec: [4.95, 18.44, 28.18, 38.21, 48.28, 60.80],
     startLen: 2400, startG: 0.12, finLen: 2240, finG: -0.10, len: 1450, gk: 1.09,
     layout: [
@@ -547,7 +550,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(RUS)_Sochi.svg）の線から角度と長さを計算。
     //       最後のカーブの約31m先をゴールとして、そこまでを 1,500m に縮尺（残りは減速区間）
     //       公式は19カーブだが、図で見分けられる曲がりは14。上り坂の位置と勾配は推定
-    id: 'sochi', games: [2014], name: 'SOCHI', sub: 'ソチ（2014年大会コース）', subEn: 'Sochi (2014 Games track)', cc: 'RU', country: ['ロシア', 'Russia'],
+    id: 'sochi', diff: 4, games: [2014], name: 'SOCHI', sub: 'ソチ（2014年大会コース）', subEn: 'Sochi (2014 Games track)', cc: 'RU', country: ['ロシア', 'Russia'],
     feat: ['上り坂が3か所ある珍しいコース。左右のヘアピンが次々に来る', 'A rare track with three uphill sections and hairpin after hairpin'], best: 'bobsled_pb_sochi_v1', rec: [4.96, 19.66, 31.33, 42.01, 52.85, 64.61],
     startLen: 1240, startG: 0.11, finLen: 1240, finG: 0.03, len: 1500, gk: 1.077,
     layout: [
@@ -574,7 +577,7 @@ const COURSES = [
     //       C16 の約30m先をゴールとして、そこまでを 1,376m に縮尺（残りは減速区間）。FIL の計測機器配置図と同じ形
     //  C2 ソジュ … バンクが浅い左（bank を弱めて再現）。C9 … 荷重の割に長い左。C10 … C9 のあとの直線にある小さな切り返し（推定）
     //  C14 オリンピックカーブ … 観客席前の大ヘアピン
-    id: 'pyeongchang', games: [2018], name: 'PYEONGCHANG', sub: '平昌（2018年大会コース）', subEn: 'Pyeongchang (2018 Games track)', cc: 'KR', country: ['韓国', 'South Korea'],
+    id: 'pyeongchang', diff: 5, games: [2018], name: 'PYEONGCHANG', sub: '平昌（2018年大会コース）', subEn: 'Pyeongchang (2018 Games track)', cc: 'KR', country: ['韓国', 'South Korea'],
     feat: ['短く速いコース。中盤のカーブ9から12で大きく差がつく', 'A short, fast track where curves 9 to 12 decide the race'], best: 'bobsled_pb_pyeongchang_v1', rec: [4.96, 19.70, 30.74, 40.99, 51.07, 61.03],
     startLen: 2160, startG: 0.11, finLen: 1200, finG: 0.03, len: 1376, gk: 0.92,
     layout: [
@@ -603,7 +606,7 @@ const COURSES = [
     //       カーブ番号は FIL の解説動画（C3＝女子スタート合流、C6のあと上りのシケイン、C11＝スパイラル、C13〜16＝起伏区間）で照合。
     //  C11 スパイラル … 370°・約216m。入口8%の上り（6.5m）→ 16%の下り（19.5m）
     //  C1〜C6・C9 の半径は「開いたカーブ」に合わせて図より大きめ（図は簡略化で詰まっている）。C7・C8（シケインの左右・角度）、C13〜16 の起伏の勾配は推定（要・経験者チェック）
-    id: 'yanqing', games: [2022], name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
+    id: 'yanqing', diff: 3, games: [2022], name: 'YANQING', sub: '延慶（2022年大会コース）', subEn: 'Yanqing (2022 Games track)', cc: 'CN', country: ['中国', 'China'],
     feat: ['ほぼ一回転する長いループと、ゴール前の上下に波打つ区間が名物', 'A near-full spiral loop and a roller-coaster run to the finish'], best: 'bobsled_pb_yanqing_v1', rec: [4.96, 21.15, 33.19, 45.98, 58.21, 70.93],
     theme: 'dry',   // 北京の冬は雪が少ない（周りは茶色い山）
     startLen: 1920, startG: 0.12, finLen: 1200, finG: 0.03, len: 1615, gk: 0.85,
@@ -631,7 +634,7 @@ const COURSES = [
     //  距離 1,750m・16カーブ（Wikipedia / Pizzarotti / FIL）。カーブ名は FIL の紹介記事の順
     //  左右・区間の長さ … 滑走カメラ映像（YouTube）の各カーブ・直線の所要時間から速度推定で逆算
     //  角度 … 公式のコース図が見つからないため、所要時間と速度から推定（要・経験者チェック）
-    id: 'cortina', games: [2026], name: 'CORTINA', sub: 'コルティナ（2026年大会コース）', subEn: 'Cortina (2026 Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
+    id: 'cortina', diff: 1, games: [2026], name: 'CORTINA', sub: 'コルティナ（2026年大会コース）', subEn: 'Cortina (2026 Games track)', cc: 'IT', country: ['イタリア', 'Italy'],
     feat: ['最新の大会コース。3連続の高速カーブと長い直線で高速勝負', 'The newest Games track: a fast triple curve and long straights'], best: 'bobsled_pb_cortina_v1', rec: [4.96, 22.33, 35.16, 46.51, 57.27, 67.96],
     startLen: 1680, startG: 0.095, finLen: 1100, finG: 0.04, len: 1750, gk: 1.15,
     layout: [
@@ -658,7 +661,7 @@ const COURSES = [
     //  距離 1,413m・17カーブ・高低差 122m・平均 8.66%（運営元 / Wikipedia）
     //  形 … Wikimedia の線画コース図（Altenberg_bobsleigh_track-track_map_english.svg）の中心線から
     //       角度と区間の長さを計算。オメガ(3-5)・ラビリンス(6-9)・クライゼル(10, 320°)・ツィールクライゼル(15-17) は Wikipedia の区分
-    id: 'altenberg', name: 'ALTENBERG', sub: 'アルテンベルク', subEn: 'Altenberg', cc: 'DE', country: ['ドイツ', 'Germany'],
+    id: 'altenberg', diff: 5, name: 'ALTENBERG', sub: 'アルテンベルク', subEn: 'Altenberg', cc: 'DE', country: ['ドイツ', 'Germany'],
     feat: ['320°回り続ける大カーブと左右の切り返し。世界屈指の難コース', 'A 320° near-loop and relentless S-bends: one of the toughest'], best: 'bobsled_pb_altenberg_v1', rec: [4.97, 19.55, 31.43, 42.37, 52.59, 62.83],
     startLen: 2120, startG: 0.12, finLen: 560, finG: 0.03, len: 1413, gk: 1.0,
     layout: [
@@ -686,7 +689,7 @@ const COURSES = [
     //  距離 1,306m（形の図の表記）・16カーブ・高低差 117m（Wikipedia）
     //  形 … Wikimedia の形の図（Track_Profile_(GER)_Königssee.svg）の線から角度と長さを計算。
     //       最後のカーブ（ツィールクルヴェ）の約25m先をゴールとして、そこまでを 1,306m に縮尺。カーブ名は Wikipedia の番号どおり
-    id: 'konigssee', name: 'KONIGSSEE', sub: 'ケーニヒスゼー', subEn: 'Königssee', cc: 'DE', country: ['ドイツ', 'Germany'],
+    id: 'konigssee', diff: 4, name: 'KONIGSSEE', sub: 'ケーニヒスゼー', subEn: 'Königssee', cc: 'DE', country: ['ドイツ', 'Germany'],
     feat: ['細かいS字のシュランゲングルーベと、1周以上回るトゥルボドローム', 'The snaking Schlangengrube and the full-circle Turbodrom'], best: 'bobsled_pb_konigssee_v1', rec: [4.96, 19.17, 30.39, 40.49, 49.37, 59.23],
     startLen: 200, startG: 0.10, finLen: 1000, finG: 0.03, len: 1306, gk: 1.045,
     layout: [
@@ -714,7 +717,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(GER)_Oberhof.svg、1,065m）の線から角度と長さを計算。
     //       最後のカーブ（ツィールクルヴェ）の約33m先をゴールとして、そこまでを 1,065m に縮尺。
     //       図で13個に見える曲がりのうち、長い右カーブ（C3・C4）を2つに分けて公式の14カーブに合わせた
-    id: 'oberhof', name: 'OBERHOF', sub: 'オーバーホフ', subEn: 'Oberhof', cc: 'DE', country: ['ドイツ', 'Germany'],
+    id: 'oberhof', diff: 1, name: 'OBERHOF', sub: 'オーバーホフ', subEn: 'Oberhof', cc: 'DE', country: ['ドイツ', 'Germany'],
     feat: ['左右の急なヘアピンが次々に来る。最後はぐるっと回るツィールクルヴェ', 'Tight hairpins one after another, ending in the Zielkurve loop'], best: 'bobsled_pb_oberhof_v1', rec: [4.96, 16.55, 25.08, 33.48, 41.10, 48.34],
     startLen: 200, startG: 0.10, finLen: 1320, finG: 0.03, len: 1065, gk: 1.097,
     layout: [
@@ -739,7 +742,7 @@ const COURSES = [
     //  ボブ距離 1,200m・16カーブ（Wikipedia）・高低差 111.5m（男子スタートから。シグルダの観光案内）
     //  形 … Wikimedia の形の図（Track_Profile_(LAT)_Sigulda.svg）の線から角度と長さを計算。
     //       最後のカーブの約28m先をゴールとして、そこまでを 1,200m に縮尺
-    id: 'sigulda', name: 'SIGULDA', sub: 'シグルダ', subEn: 'Sigulda', cc: 'LV', country: ['ラトビア', 'Latvia'],
+    id: 'sigulda', diff: 3, name: 'SIGULDA', sub: 'シグルダ', subEn: 'Sigulda', cc: 'LV', country: ['ラトビア', 'Latvia'],
     feat: ['スタート直後にいきなり大きなループ。細かいカーブが休みなく続く', 'A big loop right after the start, then non-stop small curves'], best: 'bobsled_pb_sigulda_v1', rec: [4.96, 17.64, 27.80, 37.78, 47.80, 56.87],
     startLen: 1120, startG: 0.10, finLen: 1120, finG: 0.03, len: 1200, gk: 1.098,
     layout: [
@@ -767,7 +770,7 @@ const COURSES = [
     //  形 … Wikimedia の形の図（Track_Profile_(GER)_Winterberg.svg）の線から角度と長さを計算。
     //       最後のカーブの約31m先をゴールとして、そこまでを 1,330m に縮尺。カーブ名は Wikipedia の番号どおり
     //       図に描かれていないラビリンス（C11〜13）の3つめ（C13）は推定で足した
-    id: 'winterberg', name: 'WINTERBERG', sub: 'ヴィンターベルク', subEn: 'Winterberg', cc: 'DE', country: ['ドイツ', 'Germany'],
+    id: 'winterberg', diff: 3, name: 'WINTERBERG', sub: 'ヴィンターベルク', subEn: 'Winterberg', cc: 'DE', country: ['ドイツ', 'Germany'],
     feat: ['スタート直後のオメガと、ぐるっと回るヴェルティンス・クライゼル', 'The Omega right after the start and the Veltins Kreisel'], best: 'bobsled_pb_winterberg_v1', rec: [4.96, 18.93, 29.22, 38.73, 47.86, 57.23],
     startLen: 4080, startG: 0.10, finLen: 1240, finG: 0.03, len: 1330, gk: 0.997,
     layout: [
@@ -792,7 +795,7 @@ const COURSES = [
     //  19カーブ・高低差 105m・最大 15%（Wikipedia）
     //  形 … OpenStreetMap のコースの線（実寸）から角度と長さを計算。地図で見分けられたのは15カーブ（小さな4つは読み取れない）
     //       ゴールは最後のカーブの約32m先（スタートから約1,420m。推定）
-    id: 'paramonovo', name: 'PARAMONOVO', sub: 'パラモノヴォ', subEn: 'Paramonovo', cc: 'RU', country: ['ロシア', 'Russia'],
+    id: 'paramonovo', diff: 2, name: 'PARAMONOVO', sub: 'パラモノヴォ', subEn: 'Paramonovo', cc: 'RU', country: ['ロシア', 'Russia'],
     feat: ['スタートは高い鉄の柱の上。中盤にぐるっと1周するループ', 'Starts high up on steel stilts, with a full-circle loop mid-run'], best: 'bobsled_pb_paramonovo_v1', rec: [4.96, 20.91, 33.33, 44.64, 54.68, 64.83],
     startLen: 1560, startG: 0.10, finLen: 1280, finG: 0.03, len: 1420, gk: 0.858,
     layout: [
@@ -814,7 +817,7 @@ const COURSES = [
     ],
   },
   {
-    id: 'ice', name: 'ICE RUN', sub: '架空コース', subEn: 'Original track', cc: '', country: ['オリジナル', 'Original'],
+    id: 'ice', diff: 2, name: 'ICE RUN', sub: '架空コース', subEn: 'Original track', cc: '', country: ['オリジナル', 'Original'],
     feat: ['300°回り続ける大カーブと左右の切り返し。直線が短く忙しい', 'A 300° near-loop, quick S-bends and short straights'], best: 'bobsled_pb_ice_v4', rec: [4.92, 20.47, 32.03, 42.55, 52.50, 62.45],
     startLen: 1200, startG: 0.10, finLen: 1600, finG: 0.06, len: 1609, gk: 1.10,
     layout: [
@@ -1930,6 +1933,20 @@ if (typeof document !== 'undefined') (function () {
     for (let k = 1; k < pts.length; k++) { len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); cum.push(len); }
     return (THUMBS[i] = { pts, cum, len, curves: C.curves.length, m: Math.round(C.finS / PXM) });
   }
+  // 難易度の星（★5つ。難しさの分だけ黄色）
+  function drawStars(x, y, n, size) {
+    for (let i = 0; i < 5; i++) {
+      const cx = x + size * 1.1 * i + size / 2;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? size * 0.22 : size * 0.5, a = -Math.PI / 2 + k * Math.PI / 5;
+        k ? ctx.lineTo(cx + r * Math.cos(a), y + r * Math.sin(a)) : ctx.moveTo(cx + r * Math.cos(a), y + r * Math.sin(a));
+      }
+      ctx.closePath();
+      ctx.fillStyle = i < n ? '#ffd166' : 'rgba(255,255,255,0.22)'; ctx.fill();
+    }
+  }
+  const starsW = size => size * 1.1 * 4 + size;
   function drawCourseCards() {
     const now = performance.now();
     for (const c of titleCards()) {
@@ -1962,10 +1979,17 @@ if (typeof document !== 'undefined') (function () {
       ctx.restore();
       // 名前と距離
       ctx.textAlign = 'center';
+      if (def.diff) {
+        ctx.font = 'bold 9.5px system-ui,"Hiragino Sans",sans-serif';
+        const lb = L('難易度', 'LEVEL'), lw = ctx.measureText(lb).width, sw = starsW(11), x0 = c.x + (c.w - lw - 3 - sw) / 2;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#9fc3e0'; ctx.fillText(lb, x0, c.y + 112.5);
+        drawStars(x0 + lw + 3, c.y + 108.5, def.diff, 11);
+        ctx.textAlign = 'center';
+      }
       ctx.fillStyle = sel ? '#ffd166' : '#ffffff'; ctx.font = `900 ${def.name.length > 10 ? 11 : 13}px system-ui,"Hiragino Sans",sans-serif`;
-      ctx.fillText(def.name, c.x + c.w / 2, c.y + 124);
+      ctx.fillText(def.name, c.x + c.w / 2, c.y + 127);
       ctx.fillStyle = '#9fc3e0'; ctx.font = 'bold 11px system-ui,"Hiragino Sans",sans-serif';
-      ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), c.x + c.w / 2, c.y + 141);
+      ctx.fillText(th.m + 'm・' + th.curves + L('カーブ', ' crv'), c.x + c.w / 2, c.y + 142);
     }
     ctx.textAlign = 'left';
   }
@@ -2033,18 +2057,24 @@ if (typeof document !== 'undefined') (function () {
     for (const h of lay.heads) {
       ctx.textAlign = 'left'; ctx.fillStyle = '#ffd166'; ctx.font = F('900', 13); ctx.fillText(h.name, h.x + 2, h.y);
     }
+    if (lay.heads.length) {
+      const h = lay.heads[0];
+      ctx.textAlign = 'right'; ctx.fillStyle = '#9fc3e0'; ctx.font = F('bold', 10.5);
+      ctx.fillText(L('★ の数＝難易度', '★ = difficulty'), W - 44, h.y);
+    }
     for (const c of lay.cells) {
       const sel = c.i === COURSE_IDX, def = COURSES[c.i], th = thumbOf(c.i), pbv = DONE[c.i];
       ctx.fillStyle = sel ? 'rgba(79,195,247,0.28)' : 'rgba(255,255,255,0.07)';
       roundRect(c.x, c.y, c.w, c.h, 10); ctx.fill();
       ctx.lineWidth = sel ? 2.5 : 1; ctx.strokeStyle = sel ? '#4fc3f7' : 'rgba(255,255,255,0.18)'; ctx.stroke();
       // 形（左側に小さく）
-      const bw = 34, bh = c.h - 14, sc = Math.min(bw / CARD_W, bh / 112);
+      const bw = 34, bh = c.h - 14 - (def.diff ? 8 : 0), sc = Math.min(bw / CARD_W, bh / 112);
       ctx.save(); ctx.translate(c.x + 6 + (bw - CARD_W * sc) / 2, c.y + 7 + (bh - 112 * sc) / 2); ctx.scale(sc, sc);
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.beginPath(); th.pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
       ctx.strokeStyle = sel ? '#e9f6ff' : 'rgba(220,235,248,0.7)'; ctx.lineWidth = 1.5 / sc; ctx.stroke();
       ctx.restore();
+      if (def.diff) drawStars(c.x + 6 + (bw - starsW(6.4)) / 2, c.y + c.h - 7, def.diff, 6.4);
       // 文字
       // 文字はカードの右端（6px手前）までに収める。入らなければ文字を小さくする
       const compact = c.h < 64;
