@@ -2936,7 +2936,7 @@ if (typeof document !== 'undefined') (function () {
     label(L('遊び方', 'HOW TO PLAY') + '  ' + (tut.p + 1) + ' / ' + TUT_N, W / 2, 100, '#9fc3e0', 13);
     for (let i = 0; i < TUT_N; i++) {
       ctx.fillStyle = i === tut.p ? '#ffd166' : 'rgba(255,255,255,0.3)';
-      ctx.beginPath(); ctx.arc(W / 2 - (TUT_N - 1) * 9 + i * 18, 566, i === tut.p ? 5 : 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(W / 2 - (TUT_N - 1) * 9 + i * 18, 570, i === tut.p ? 5 : 4, 0, Math.PI * 2); ctx.fill();
     }
     if (tut.p === 0) {
       centerText(L('① 押してスタート', '① Push off'), 140, 26, '#ffffff', '900');
@@ -3008,10 +3008,11 @@ if (typeof document !== 'undefined') (function () {
       ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(126,224,129,0.9)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(cx + fw, fy - R); ctx.lineTo(cx + fw + R * Math.sin(ideal) * 1.25, fy - R + R * Math.cos(ideal) * 1.25); ctx.stroke();
       ctx.setLineDash([]);
-      // そり：登りすぎ → 操縦で下げて → ちょうどいい高さ、をくり返す
-      const k = t % 4.5;
-      const phi = k < 1.2 ? 0.2 + k / 1.2 * 1.15 : k < 2.4 ? 1.35 - (k - 1.2) / 1.2 * 0.35 * (1 + 0.15 * Math.sin((k - 1.2) * 9)) : ideal + 0.03 * Math.sin(k * 6);
-      const steering = k >= 1.2 && k < 2.4;
+      // そり：カーブで登る → ちょうどいい高さ → 出口でしっかり内側に切って降りる、をくり返す
+      const k = t % 5;
+      const ease = x => x * x * (3 - 2 * x);
+      const phi = k < 1.2 ? 0.08 + ease(k / 1.2) * (ideal - 0.08) : k < 2.6 ? ideal + 0.03 * Math.sin(k * 6) : k < 3.8 ? ideal - ease((k - 2.6) / 1.2) * (ideal - 0.08) : 0.08;
+      const steering = k >= 2.6 && k < 3.8;
       ctx.save(); ctx.translate(cx + fw + (R - 12) * Math.sin(phi), fy - R + (R - 12) * Math.cos(phi)); ctx.rotate(-phi);
       ctx.fillStyle = '#e63946'; roundRect(-18, -11, 36, 16, 6); ctx.fill();
       ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.arc(-6, -14, 5, 0, Math.PI * 2); ctx.arc(7, -14, 5, 0, Math.PI * 2); ctx.fill();
@@ -3019,8 +3020,9 @@ if (typeof document !== 'undefined') (function () {
       ctx.textAlign = 'center';
       label(L('内側', 'inside'), cx - fw - R + 8, fy - R - 14, '#9fc3e0', 13);
       label(L('外側', 'outside'), cx + fw + R - 8, fy - R - 14, '#9fc3e0', 13);
-      label(L('遠心力 →', 'G-force →'), cx, fy - 70, '#ffd166', 13);
-      if (k >= 2.4) label('GOOD LINE', cx, fy - 34, '#7ee081', 15);
+      if (!steering) label(L('遠心力 →', 'G-force →'), cx, fy - 70, '#ffd166', 13);
+      if (k >= 1.2 && k < 2.6) label('GOOD LINE', cx, fy - 34, '#7ee081', 15);
+      if (steering) label(L('出口：内側に切って降りる！', 'Exit: steer inside, come down!'), cx, fy - 70, '#ff9f43', 14);
       if (TOUCH) {
         padBtn(70, 330, 90, 40, '◀', '', steering, 'rgba(255,255,255,0.85)');
         padBtn(W - 160, 330, 90, 40, '▶', '', false);
@@ -3032,9 +3034,13 @@ if (typeof document !== 'undefined') (function () {
         [L('カーブでは、そりが外側の壁を登っていく。', 'In a curve, the sled climbs the outside wall.')],
         [TOUCH ? L('左右のボタン（画面の左半分・右半分）で操縦。', 'Steer with the ◀ ▶ buttons (left / right half).') : L('← → キーで操縦する。', 'Steer with the ← → keys.'), '#ffd166'],
         [L('揺れずにちょうどいい高さを走ると、加速する。', 'Hold a steady, right height to gain speed.')],
-        [L('「転倒注意！」が出たら、内側に切って下げる。', 'On "CRASH RISK!", steer inside to get down.'), '#ff9f9f'],
         [L('壁にぶつかると、スピードが落ちる。', 'Hitting the wall slows you down.'), '#9fc3e0'],
-      ], 400);
+      ], 392);
+      // コツ：カーブの出口でしっかり切って降りる（高いまま出ると転倒する）
+      ctx.fillStyle = 'rgba(255,159,67,0.18)'; roundRect(44, 494, W - 88, 60, 10); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,159,67,0.85)'; ctx.lineWidth = 2; ctx.stroke();
+      fitText(L('💡 コツ：カーブの出口では、しっかり内側に切って降りる！', '💡 Tip: at a curve exit, steer hard inside and come down!'), 518, 15, '#ffd166', '900', W - 108);
+      fitText(L('高い所に残ったまま出口に入ると、転倒します', 'Stay high into the exit and you will crash'), 542, 13, '#ffffff', '700', W - 108);
     }
     ctx.textAlign = 'left';
   }
