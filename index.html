@@ -1651,12 +1651,43 @@ if (typeof document !== 'undefined') (function () {
 
   // ---- 入力 ----
   const keys = { left: false, right: false };
+  // スマホ（タッチ操作）かどうか。説明の文を出し分ける
+  let TOUCH = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
+  addEventListener('touchstart', () => { TOUCH = true; }, { capture: true, passive: true });
+  // ---- 遊び方（チュートリアル） ----
+  //  はじめての人は、最初に「スタート」を押したときに自動で出る。タイトルの「❓ 遊び方」からいつでも見られる
+  const TUT_N = 3;
+  const tut = { p: 0, go: false, t0: 0 };
+  const tutSeen = () => { try { return !!localStorage.getItem('bobsled_tut_v1'); } catch (e) { return true; } };
+  function openTut(go) { mode = 'howto'; tut.p = 0; tut.go = go; tut.t0 = performance.now(); keys.left = keys.right = false; }
+  function closeTut(start) {
+    try { localStorage.setItem('bobsled_tut_v1', '1'); } catch (e) {}
+    if (start) startRace(); else mode = 'title';
+  }
+  function tutMove(d) {
+    if (tut.p + d < 0) { closeTut(tut.go); return; }          // 1ページ目の「スキップ」
+    if (tut.p + d >= TUT_N) { closeTut(tut.go); return; }     // 最後のページの「スタート／とじる」
+    tut.p += d; tut.t0 = performance.now();
+  }
+  // タイトルからのスタート：はじめての人には先に遊び方を見せる（もう遊んだことがある人には出さない）
+  function begin() {
+    if (mode === 'title' && !tutSeen() && !DONE.some(Boolean)) openTut(true);
+    else startRace();
+  }
   const canRestart = () => mode === 'title' || (mode === 'play' && ((S.phase === 'finish' && S.v < 60) || S.phase === 'dnf'));
   function mash() { if (mode === 'play' && S.phase === 'push') { mashQueue++; mashTimes.push(performance.now()); sfx.step(); } }
   function jump() { if (mode === 'play' && S.phase === 'push') jumpQueued = true; }
   addEventListener('keydown', e => {
     if (!pf.hidden) { if (e.key === 'Escape') closeProfile(); return; }   // 名前入力中はゲーム操作しない
     const k = e.key;
+    if (k === ' ' || k.startsWith('Arrow')) TOUCH = false;
+    if (mode === 'howto') {
+      if (e.repeat) return;
+      if (k === ' ' || k === 'Enter' || k === 'ArrowRight') { e.preventDefault(); tutMove(1); }
+      if (k === 'ArrowLeft') { e.preventDefault(); tutMove(-1); }
+      if (k === 'Escape') closeTut(false);
+      return;
+    }
     if (mode === 'list') {
       const mv = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -LIST_COLS, ArrowDown: LIST_COLS }[k];
       if (mv) { e.preventDefault(); const j = COURSE_IDX + mv; if (j >= 0 && j < COURSES.length) selectCourse(j); }
@@ -1684,11 +1715,12 @@ if (typeof document !== 'undefined') (function () {
     if (k === ' ' || k === 'ArrowUp') {
       e.preventDefault();
       if (e.repeat) return;
-      if (canRestart()) startRace(); else mash();
+      if (canRestart()) begin(); else mash();
     }
     if (k === 'ArrowDown') { e.preventDefault(); jump(); }
-    if (k === 'Enter') { if (canRestart()) startRace(); else jump(); }
-    if (k === 'r' || k === 'R') startRace();
+    if (k === 'Enter') { if (canRestart()) begin(); else jump(); }
+    if ((k === 'r' || k === 'R') && mode !== 'title') startRace();
+    if ((k === 'h' || k === 'H' || k === '?') && mode === 'title') openTut(false);
     if ((k === 'm' || k === 'M') && !e.repeat) sfx.toggle();
     if (k.startsWith('Arrow')) e.preventDefault();
   });
@@ -1729,6 +1761,11 @@ if (typeof document !== 'undefined') (function () {
       list.push({ id: 'cNext', x: W - 68, y: CARD_Y, w: 34, h: CARD_H, text: '▶' });
       list.push({ id: 'mute', x: W - 92, y: 122, w: 50, h: 36, text: sfx.muted ? '🔇' : '🔊' });
       list.push({ id: 'list', x: W - 136, y: 335, w: 94, h: 28, text: L('☰ 一覧', '☰ ALL') });
+      list.push({ id: 'howto', x: W - 142, y: 418, w: 100, h: 52, text: L('❓ 遊び方', '❓ HELP') });
+    } else if (mode === 'howto') {
+      const last = tut.p === TUT_N - 1;
+      list.push({ id: 'tutPrev', x: W / 2 - 165, y: 584, w: 155, h: 50, text: tut.p === 0 ? L('スキップ', 'SKIP') : L('◀ 戻る', '◀ BACK') });
+      list.push({ id: 'tutNext', x: W / 2 + 10, y: 584, w: 155, h: 50, text: last ? (tut.go ? L('▶ スタート', '▶ START') : L('OK', 'OK')) : L('次へ ▶', 'NEXT ▶'), main: true });
     } else if (mode === 'list') {
       list.push({ id: 'listCancel', x: W / 2 - 165, y: 614, w: 155, h: 46, text: L('◀ 戻る', '◀ BACK') });
       list.push({ id: 'listBack', x: W / 2 + 10, y: 614, w: 155, h: 46, text: L('決定', 'OK'), main: true });
@@ -1772,7 +1809,11 @@ if (typeof document !== 'undefined') (function () {
   }
   const hitBtn = p => buttons().find(b => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h);
   function pressBtn(b) {
-    if (b.id === 'start' || b.id === 'retry') startRace();
+    if (b.id === 'start') begin();
+    else if (b.id === 'retry') startRace();
+    else if (b.id === 'howto') openTut(false);
+    else if (b.id === 'tutPrev') tutMove(-1);
+    else if (b.id === 'tutNext') tutMove(1);
     else if (b.id === 'title') goTitle();
     else if (b.id === 'jump') jump();
     else if (b.id === 'push') mash();
@@ -1813,8 +1854,8 @@ if (typeof document !== 'undefined') (function () {
     const b = hitBtn(p);
     if (b && b.id === 'share') { btnFlash.share = performance.now(); sharePress.add(id); return; }
     if (b) { btnFlash[b.id] = performance.now(); if (!b.steer) { if (b.id !== 'push') sfx.click(); pressBtn(b); return; } }
-    if (canRestart()) { startRace(); return; }
-    if (mode === 'ranking' || mode === 'list') return;
+    if (canRestart()) { begin(); return; }
+    if (mode === 'ranking' || mode === 'list' || mode === 'howto') return;
     if (mode === 'play' && S.phase === 'push') mash();          // 画面のどこを叩いても押せる
     else if (mode === 'play' && S.phase === 'ride') touchMap.set(id, steerAt(p));
   }
@@ -2081,7 +2122,7 @@ if (typeof document !== 'undefined') (function () {
       const prevN = Math.ceil(countdown);
       countdown -= dt;
       if (countdown > 0 && Math.ceil(countdown) < prevN) sfx.beep(false);
-      if (countdown <= 0) { mode = 'play'; popup('GO!', '#4fc3f7', L('連打！', 'PUSH!')); sfx.beep(true); }
+      if (countdown <= 0) { mode = 'play'; popup('GO!', '#4fc3f7', TOUCH ? L('タップ連打！', 'TAP FAST!') : L('SPACE 連打！', 'TAP SPACE!')); sfx.beep(true); }
     }
     if (mode === 'play') {
       const steps = 4, h = dt / steps, ev = [];
@@ -2805,7 +2846,7 @@ if (typeof document !== 'undefined') (function () {
     ctx.fillStyle = 'rgba(255,209,102,0.85)'; ctx.fillRect(bx + bw * (1 - GOOD_WIN / JUMP_S), by, bw * GOOD_WIN / JUMP_S, 8);
     ctx.fillStyle = 'rgba(126,224,129,0.95)'; ctx.fillRect(bx + bw * (1 - PERFECT_WIN / JUMP_S), by, bw * PERFECT_WIN / JUMP_S, 8);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + bw * clamp(S.s / JUMP_S, 0, 1) - 2, by - 4, 4, 16);
-    centerText(L('SPACE / PUSH 連打！', 'TAP SPACE / PUSH!'), py - 10, 18, '#ffffff', '900', true);
+    centerText(TOUCH ? L('PUSH をどんどんタップ！', 'TAP PUSH FAST!') : L('SPACE 連打！', 'TAP SPACE FAST!'), py - 10, 18, '#ffffff', '900', true);
   }
 
   // 乗員パネル：横から見たそりに、前から順に4人が乗り込む
@@ -2867,6 +2908,137 @@ if (typeof document !== 'undefined') (function () {
     ctx.globalAlpha = 1;
   }
 
+  // ---- 遊び方の画面（3ページ。動く絵つき） ----
+  function tutLines(lines, y0) {
+    lines.forEach(([t, col], i) => fitText(t, y0 + i * 28, 16, col || '#ffffff', '800', W - 76));
+  }
+  function keyCap(x, y, w, h, t, down, size = 18) {
+    ctx.fillStyle = 'rgba(0,0,0,0.35)'; roundRect(x, y + 5, w, h, 9); ctx.fill();
+    ctx.fillStyle = down ? '#ffd166' : '#eef3f8'; roundRect(x, y + (down ? 4 : 0), w, h, 9); ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#0d1b2a'; ctx.font = `900 ${size}px system-ui,"Hiragino Sans",sans-serif`;
+    ctx.fillText(t, x + w / 2, y + (down ? 4 : 0) + h / 2 + size * 0.35);
+  }
+  function padBtn(x, y, w, h, t, sub, lit, col) {
+    ctx.fillStyle = lit ? (col || 'rgba(255,255,255,0.85)') : 'rgba(79,195,247,0.45)'; roundRect(x, y, w, h, 12); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.textAlign = 'center'; ctx.fillStyle = lit ? '#0d1b2a' : '#ffffff';
+    ctx.font = '900 20px system-ui,"Hiragino Sans",sans-serif'; ctx.fillText(t, x + w / 2, y + h / 2 + (sub ? -1 : 7));
+    if (sub) { ctx.font = 'bold 11px system-ui,"Hiragino Sans",sans-serif'; ctx.fillText(sub, x + w / 2, y + h / 2 + 17); }
+  }
+  function finger(x, y, down) {   // タップしている指
+    ctx.font = '34px system-ui'; ctx.textAlign = 'center'; ctx.fillText('👆', x, y + (down ? 0 : 10));
+  }
+  function drawTut() {
+    const t = (performance.now() - tut.t0) / 1000;
+    ctx.fillStyle = 'rgba(13,27,42,0.80)'; ctx.fillRect(0, 0, W, H);
+    panel(26, 70, W - 52, 580);
+    ctx.textAlign = 'center';
+    label(L('遊び方', 'HOW TO PLAY') + '  ' + (tut.p + 1) + ' / ' + TUT_N, W / 2, 100, '#9fc3e0', 13);
+    for (let i = 0; i < TUT_N; i++) {
+      ctx.fillStyle = i === tut.p ? '#ffd166' : 'rgba(255,255,255,0.3)';
+      ctx.beginPath(); ctx.arc(W / 2 - (TUT_N - 1) * 9 + i * 18, 566, i === tut.p ? 5 : 4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (tut.p === 0) {
+      centerText(L('① 押してスタート', '① Push off'), 140, 26, '#ffffff', '900');
+      // パワーのゲージ（だんだん溜まる）
+      const k = (t % 2.6) / 2.2, pv = clamp(1 - (1 - Math.min(1, k)) ** 2, 0, 1);
+      const bx = 70, by = 168, bw = W - 140;
+      ctx.textAlign = 'left'; label('PUSH POWER', bx, by);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, by + 8, bw, 14);
+      ctx.fillStyle = pv > 0.85 ? '#ffd166' : '#4fc3f7'; ctx.fillRect(bx, by + 8, bw * pv, 14);
+      const down = k < 1 && Math.floor(t * 7) % 2 === 0;
+      if (TOUCH) {
+        padBtn(W / 2 - 75, 222, 150, 80, 'PUSH', L('連打！', 'tap fast!'), down);
+        finger(W / 2 + 40, 318, down);
+      } else keyCap(W / 2 - 120, 236, 240, 54, 'SPACE', down, 20);
+      tutLines(TOUCH ? [
+        [L('「GO!」の合図で、4人でそりを押して走り出す。', 'On "GO!", the four of you push the sled.')],
+        [L('右下の PUSH ボタンを、どんどんタップ！', 'Tap the PUSH button (bottom right) fast!'), '#ffd166'],
+        [L('（画面のどこをタップしても押せます）', '(Tapping anywhere on the screen works too)'), '#9fc3e0'],
+        [L('たくさんタップするほど、スタートが速くなる。', 'The faster you tap, the faster you start.')],
+      ] : [
+        [L('「GO!」の合図で、4人でそりを押して走り出す。', 'On "GO!", the four of you push the sled.')],
+        [L('スペースキーを、何度も素早く押す（連打）！', 'Tap the SPACE key again and again!'), '#ffd166'],
+        [L('（↑キーでも押せます）', '(The ↑ key works too)'), '#9fc3e0'],
+        [L('たくさん押すほど、スタートが速くなる。', 'The faster you tap, the faster you start.')],
+      ], 392);
+    } else if (tut.p === 1) {
+      centerText(L('② 乗り込む', '② Jump in'), 140, 26, '#ffffff', '900');
+      // 乗り込みラインまでのバー。白い印が右へ進み、緑のところで乗り込む
+      const bx = 70, by = 196, bw = W - 140;
+      const k = (t % 2.8) / 2.0, pos = Math.min(k, 1 - PERFECT_WIN / JUMP_S * 0.45);
+      ctx.textAlign = 'left'; label(L('乗り込みラインまで', 'To loading line'), bx, by - 10);
+      ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(bx, by, bw, 12);
+      ctx.fillStyle = 'rgba(255,209,102,0.85)'; ctx.fillRect(bx + bw * (1 - GOOD_WIN / JUMP_S), by, bw * GOOD_WIN / JUMP_S, 12);
+      ctx.fillStyle = 'rgba(126,224,129,0.95)'; ctx.fillRect(bx + bw * (1 - PERFECT_WIN / JUMP_S), by, bw * PERFECT_WIN / JUMP_S, 12);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + bw * pos - 2, by - 5, 4, 22);
+      ctx.textAlign = 'center';
+      if (LANG === 'ja') {
+        label('黄', bx + bw * (1 - (GOOD_WIN + PERFECT_WIN) / 2 / JUMP_S), by + 30, '#ffd166', 12);
+        label('緑', bx + bw * (1 - PERFECT_WIN / 2 / JUMP_S), by + 30, '#7ee081', 12);
+      }
+      const inZone = k >= 1 - GOOD_WIN / JUMP_S, hit = k >= pos && k < 1.4 && pos < k;
+      if (TOUCH) {
+        padBtn(W / 2 - 75, 244, 150, 80, L('↓ 乗り込み', '↓ LOAD'), L('ライン直前で', 'just before the line'), inZone, 'rgba(126,224,129,0.92)');
+        if (hit) finger(W / 2 + 40, 340, true);
+      } else keyCap(W / 2 - 30, 252, 60, 54, '↓', hit, 24);
+      if (hit) centerText('PERFECT!', 236, 22, '#7ee081', '900', true);
+      tutLines(TOUCH ? [
+        [L('40m 先に「乗り込みライン」がある。', 'There is a loading line 40 m ahead.')],
+        [L('ラインの直前で、左下の「乗り込み」ボタン！', 'Just before it, tap LOAD (bottom left)!'), '#ffd166'],
+        [L('ボタンが緑に光ったら今。緑なら PERFECT。', 'Tap when it glows green: PERFECT.')],
+        [L('ラインを過ぎてしまうと、スピードが落ちる。', 'Too late, and you lose speed.'), '#9fc3e0'],
+      ] : [
+        [L('40m 先に「乗り込みライン」がある。', 'There is a loading line 40 m ahead.')],
+        [L('ラインの直前で、↓キーを押して乗り込む！', 'Just before it, press ↓ to jump in!'), '#ffd166'],
+        [L('印が緑のところで押せば PERFECT。', 'Press in the green zone: PERFECT.')],
+        [L('ラインを過ぎてしまうと、スピードが落ちる。', 'Too late, and you lose speed.'), '#9fc3e0'],
+      ], 392);
+    } else {
+      centerText(L('③ カーブを走る', '③ Ride the curves'), 140, 26, '#ffffff', '900');
+      // コースの断面：カーブでは外側の壁を登る。ちょうどいい高さ（点線）で落ち着かせる
+      const cx = W / 2, fy = 312, fw = 46, R = 96;
+      ctx.strokeStyle = '#dfe9f2'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx - fw, fy - R, R, Math.PI / 2 + Math.PI / 2, Math.PI / 2, true);
+      ctx.lineTo(cx + fw, fy);
+      ctx.arc(cx + fw, fy - R, R, Math.PI / 2, 0, true);
+      ctx.stroke();
+      const ideal = 1.0;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = 'rgba(126,224,129,0.9)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx + fw, fy - R); ctx.lineTo(cx + fw + R * Math.sin(ideal) * 1.25, fy - R + R * Math.cos(ideal) * 1.25); ctx.stroke();
+      ctx.setLineDash([]);
+      // そり：登りすぎ → 操縦で下げて → ちょうどいい高さ、をくり返す
+      const k = t % 4.5;
+      const phi = k < 1.2 ? 0.2 + k / 1.2 * 1.15 : k < 2.4 ? 1.35 - (k - 1.2) / 1.2 * 0.35 * (1 + 0.15 * Math.sin((k - 1.2) * 9)) : ideal + 0.03 * Math.sin(k * 6);
+      const steering = k >= 1.2 && k < 2.4;
+      ctx.save(); ctx.translate(cx + fw + (R - 12) * Math.sin(phi), fy - R + (R - 12) * Math.cos(phi)); ctx.rotate(-phi);
+      ctx.fillStyle = '#e63946'; roundRect(-18, -11, 36, 16, 6); ctx.fill();
+      ctx.fillStyle = '#f1c40f'; ctx.beginPath(); ctx.arc(-6, -14, 5, 0, Math.PI * 2); ctx.arc(7, -14, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.textAlign = 'center';
+      label(L('内側', 'inside'), cx - fw - R + 8, fy - R - 14, '#9fc3e0', 13);
+      label(L('外側', 'outside'), cx + fw + R - 8, fy - R - 14, '#9fc3e0', 13);
+      label(L('遠心力 →', 'G-force →'), cx, fy - 70, '#ffd166', 13);
+      if (k >= 2.4) label('GOOD LINE', cx, fy - 34, '#7ee081', 15);
+      if (TOUCH) {
+        padBtn(70, 330, 90, 40, '◀', '', steering, 'rgba(255,255,255,0.85)');
+        padBtn(W - 160, 330, 90, 40, '▶', '', false);
+      } else {
+        keyCap(70, 328, 60, 40, '←', steering, 20);
+        keyCap(W - 130, 328, 60, 40, '→', false, 20);
+      }
+      tutLines([
+        [L('カーブでは、そりが外側の壁を登っていく。', 'In a curve, the sled climbs the outside wall.')],
+        [TOUCH ? L('左右のボタン（画面の左半分・右半分）で操縦。', 'Steer with the ◀ ▶ buttons (left / right half).') : L('← → キーで操縦する。', 'Steer with the ← → keys.'), '#ffd166'],
+        [L('揺れずにちょうどいい高さを走ると、加速する。', 'Hold a steady, right height to gain speed.')],
+        [L('「転倒注意！」が出たら、内側に切って下げる。', 'On "CRASH RISK!", steer inside to get down.'), '#ff9f9f'],
+        [L('壁にぶつかると、スピードが落ちる。', 'Hitting the wall slows you down.'), '#9fc3e0'],
+      ], 400);
+    }
+    ctx.textAlign = 'left';
+  }
+
   function drawOverlay() {
     if (mode === 'title') {
       ctx.fillStyle = 'rgba(13,27,42,0.62)';
@@ -2880,19 +3052,22 @@ if (typeof document !== 'undefined') (function () {
       if (chOn()) fitText(chText(true), 403, 13, '#ff9f43', '900', W - 84);
       else centerText(L(COURSE_DEF.feat[0], COURSE_DEF.feat[1]), 402, 11.5, '#ffd166', '700');
       // 操作はこの3つだけ
-      const keysHelp = [[L('SPACE 連打', 'Tap SPACE'), L('プッシュ', 'Push')], ['↓', L('乗り込み', 'Load in')], ['← →', L('操縦', 'Steer')]];
+      const keysHelp = TOUCH
+        ? [[L('PUSH をタップ', 'Tap PUSH'), L('プッシュ', 'Push')], [L('乗り込み', 'LOAD'), L('乗り込み', 'Load in')], ['◀  ▶', L('操縦', 'Steer')]]
+        : [[L('SPACE 連打', 'Tap SPACE'), L('プッシュ', 'Push')], ['↓', L('乗り込み', 'Load in')], ['← →', L('操縦', 'Steer')]];
       keysHelp.forEach(([k, t], i) => {
         const y = 426 + i * 22;
-        ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(110, y - 17, 130, 20, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)'; roundRect(64, y - 17, 136, 20, 7); ctx.fill();
         ctx.textAlign = 'center'; ctx.fillStyle = '#ffd166'; ctx.font = `900 ${k.length > 3 ? 14 : 19}px system-ui,"Hiragino Sans",sans-serif`;
-        ctx.fillText(k, 175, y + (k.length > 3 ? -1 : 2));
+        ctx.fillText(k, 132, y + (k.length > 3 ? -1 : 2));
         ctx.textAlign = 'left'; ctx.fillStyle = '#ffffff'; ctx.font = '800 16px system-ui,"Hiragino Sans",sans-serif';
-        ctx.fillText(t, 262, y - 1);
+        ctx.fillText(t, 214, y - 1);
       });
       centerText(L('自己ベスト ', 'PB ') + fmt(best) + L('　　コースレコード ', '    Record ') + (rec ? fmt(rec.t) + (rec.mine ? L('（あなた）', ' (you)') : rec.name ? ' (' + (rec.cc ? flag(rec.cc) + ' ' : '') + rec.name + ')' : '') : '--'), 494, 14, '#4fc3f7');
-      centerText(L('SPACE でスタート', 'Press SPACE to start'), 626, 11, '#9fc3e0', '600');
+      if (!TOUCH) centerText(L('SPACE でスタート', 'Press SPACE to start'), 626, 11, '#9fc3e0', '600');
     }
     if (mode === 'ranking') drawRanking();
+    if (mode === 'howto') drawTut();
     if (mode === 'list') drawList();
     if (mode === 'countdown') {
       const n = Math.ceil(countdown);
@@ -2900,7 +3075,7 @@ if (typeof document !== 'undefined') (function () {
       ctx.globalAlpha = clamp(f * 1.5, 0, 1);
       centerText(String(n), H * 0.36, 120 + (1 - f) * 30, '#e63946', '900', true);
       ctx.globalAlpha = 1;
-      centerText(L('GOで SPACE 連打！', 'On GO, tap SPACE fast!'), H * 0.46, 18, '#ffffff', '800', true);
+      centerText(TOUCH ? L('GOで PUSH をどんどんタップ！', 'On GO, tap PUSH fast!') : L('GOで SPACE 連打！', 'On GO, tap SPACE fast!'), H * 0.46, 18, '#ffffff', '800', true);
     }
     if (mode === 'play' && S.phase === 'crash' && S.crashT < 4.5) {
       const a = clamp(S.crashT / 0.3, 0, 1) * clamp((4.5 - S.crashT) / 0.6, 0, 1);
@@ -2986,11 +3161,12 @@ if (typeof document !== 'undefined') (function () {
     buildCamera();
     drawBackground();
     drawTrack();
-    if (mode !== 'title' && mode !== 'ranking' && mode !== 'list') drawSpeedFX();
+    const menu = mode === 'title' || mode === 'ranking' || mode === 'list' || mode === 'howto';
+    if (!menu) drawSpeedFX();
     drawPushSled();
     drawCockpit();
     drawVignette();
-    if (mode !== 'title' && mode !== 'ranking' && mode !== 'list') drawHUD();
+    if (!menu) drawHUD();
     drawPopups();
     drawOverlay();
     drawButtons();
@@ -3017,7 +3193,7 @@ if (typeof document !== 'undefined') (function () {
   }
   requestAnimationFrame(frame);
   // テスト用フック
-  window.__bob = { get S() { return S; }, set S(v) { S = v; }, setMode(m) { mode = m; }, setCam(e, sd, b) { camEye = e; camSide = sd; camBack = b; }, step(dt) { update(dt); draw(); } };
+  window.__bob = { get S() { return S; }, set S(v) { S = v; }, setMode(m) { mode = m; }, setCam(e, sd, b) { camEye = e; camSide = sd; camBack = b; }, step(dt) { update(dt); draw(); }, get mode() { return mode; }, get tut() { return tut; }, get TOUCH() { return TOUCH; }, goTitle };
 })();
 </script>
 </body>
